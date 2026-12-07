@@ -25,6 +25,9 @@ jobs:
     - name: Check the tag is on main
       if: startsWith(github.ref, 'refs/tags/')
       run: |
+        case "$GITHUB_REF_NAME" in
+          *-rc*) echo "Release candidate $GITHUB_REF_NAME: any branch allowed"; exit 0 ;;
+        esac
         git fetch --no-tags origin main
         git merge-base --is-ancestor "$GITHUB_SHA" origin/main \
           || { echo "::error::Tag $GITHUB_REF_NAME is not on main; merge first, then tag main."; exit 1; }
@@ -115,5 +118,6 @@ jobs:
         files: |
           image.tar.gz
         draft: true
+        prerelease: ${{ contains(github.ref_name, '-rc') }}
       env:
         GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
