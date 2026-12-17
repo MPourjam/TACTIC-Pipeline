@@ -9,6 +9,7 @@ import pytest
 
 from tactic_pipeline.analysis import analysis
 from tactic_pipeline.analysis import analysis_helper as ah
+from tactic_pipeline.test.conftest import FIXTURE_DIR, fixture_fasta
 
 SIZE_RE = re.compile(r";size=(\d+)")
 SAMPLES = ["S1", "S2", "S3", "S10", "S11", "S20"]
@@ -129,3 +130,86 @@ def test_filtered_fasta_is_sorted_by_number(usearch, tmp_path):
     assert read_fasta(tmp_path / "ZOTUs-Seqs.fasta") == [
         list(r) for r in sorted(records, key=lambda r: int(r[0][4:].split(";")[0]))
     ]
+
+
+# The image's usearch, else the repository's copy (binaries/ is gitignored, so only by hand)
+USEARCH = next((path for path in (
+    Path(analysis.USEARCH_11_BIN),
+    Path(__file__).resolve().parents[2] / "binaries" / Path(analysis.USEARCH_11_BIN).name,
+) if path.is_file()), None)
+
+RESULT_FILES = [
+    "ZOTU/ZOTUs-Seqs.fasta", "ZOTU/ZOTUs-Table.tab", "OTU/OTUs-Seqs.fasta", "OTU/OTUs-Table.tab",
+    "TAC/cluster_centroids.fasta",
+]
+
+
+def write_sample_uniques(root):
+    """Each fixture sample's reads as preprocessing leaves them: sorted.fasta with sizes."""
+    seqs = fixture_fasta()
+    lines = (FIXTURE_DIR / "silva144" / "zotu_table.tab").read_text().splitlines()
+    samples = lines[0].split("\t")[1:]
+    rows = [line.split("\t") for line in lines[1:]]
+    dirs = {}
+    for col, sample in enumerate(samples, start=1):
+        counts = sorted(
+            ((int(row[col]), row[0]) for row in rows if int(row[col])), key=lambda c: -c[0])
+        dirs[sample] = root / f"{sample}__processed"
+        dirs[sample].mkdir(parents=True)
+        (dirs[sample] / analysis.DEREP_FILE_NAME).write_text(
+            "".join(f">{zotu};size={n}\n{seqs[zotu]}\n" for n, zotu in counts))
+    return dirs
+
+
+def usearch_run(root, sample_dirs, order):
+    """main's steps from pooling to the ZOTU, OTU and TAC files (no SINA, no 16S filter)."""
+    shared, zotu_dir, otu_dir, tac_dir = (root / name for name in ("Shared", "ZOTU", "OTU", "TAC"))
+    map_lines = [[sample, "", "", "", str(sample_dirs[sample])] for sample in order]
+    analysis.run_in_dir(shared, analysis.gather_samples_files, map_lines, analysis.DEREP_FILE_NAME)
+    derep = analysis.run_in_dir(shared, analysis.dereplication, analysis.DEREP_FILE_NAME, False)
+    uniques = str(shared / analysis.run_in_dir(shared, analysis.sort_seqs, derep))
+    reads = str(shared / analysis.DEREP_FILE_NAME)
+
+    def zotus():
+        analysis.clusterZOTUs(uniques, 2)
+        fasta = analysis.filter16S("zotus.fasta", "ZOTUs-Seqs.fasta", skip=True)
+        table = analysis.build_ZOTU_table(reads, fasta, 0.99)
+        analysis.filter_otus_by_abundance(0.0025, table, fasta, with_taxonomy=False,
+                                          sample_wise_corr_flag=False)
+
+    def otus():
+        analysis.clusterOTUs(uniques, minsize=8)
+        fasta = analysis.filter16S("otus1.fa", "OTUs-Seqs.fasta", skip=True)
+        table = analysis.build_OTU_table(reads, fasta)
+        analysis.filter_otus_by_abundance(0.0025, table, fasta, with_taxonomy=False,
+                                          sample_wise_corr_flag=False)
+
+    analysis.run_in_dir(zotu_dir, zotus)
+    analysis.run_in_dir(otu_dir, otus)
+    staged = analysis.stage_file(str(zotu_dir / "ZOTUs-Seqs.fasta"), str(tac_dir))
+    uc_file, _ = analysis.run_in_dir(tac_dir, analysis.uclust, staged)
+    files = {name: (root / name).read_bytes() for name in RESULT_FILES}
+    hits = [line.split("\t") for line in Path(uc_file).read_text().splitlines() if line[0] == "H"]
+    files["TAC members"] = sorted((hit[8], hit[9]) for hit in hits)
+    return files
+
+
+@pytest.mark.usearch
+@pytest.mark.skipif(USEARCH is None, reason="needs binaries/usearch11")
+def test_usearch_gives_the_same_files_for_every_order_and_thread_count(tmp_path, monkeypatch):
+    # I6: about 5 minutes (cluster_otus); with the ordering fixes switched off every run differs,
+    # even the same order at 1 and 8 threads, and the OTU count changes (134 or 135)
+    monkeypatch.setattr(analysis, "USEARCH_11_BIN", str(USEARCH))
+    sample_dirs = write_sample_uniques(tmp_path / "samples")
+    samples = list(sample_dirs)
+    orders = [samples] + [random.Random(seed).sample(samples, len(samples)) for seed in range(5)]
+    runs = {}
+    for i, order in enumerate(orders):
+        for threads in (1, 8):
+            monkeypatch.setattr(analysis, "POOL_SIZE", threads)
+            runs[(i, threads)] = usearch_run(tmp_path / f"order{i}_t{threads}", sample_dirs, order)
+    first = runs[(0, 1)]
+    assert first["ZOTU/ZOTUs-Seqs.fasta"].count(b">") > 100
+    differ = {
+        run: [name for name in first if files[name] != first[name]] for run, files in runs.items()}
+    assert {run: names for run, names in differ.items() if names} == {}
