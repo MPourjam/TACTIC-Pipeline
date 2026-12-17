@@ -14,6 +14,248 @@ A short, plain-language summary of each version is in [CHANGELOG_SIMPLE.md](CHAN
 
 ## [Unreleased]
 
+Planned as **1.1.0**: results change, but no option and no input format does.
+
+### a. TIClust 2.1.0
+- **Pinned exactly**: `requirements.txt` asks for `ticlust==2.1.0` (was `ticlust>=1.0.8`). A TIClust release can
+  change clusters, so the version now changes only on purpose, guarded by the golden tests (h).
+- **Unknown ranks** in TIC files read `NA-Phylum`, `NA-Class`, `NA-Order` (were `NA_phylum__Bacteria` …), an unknown
+  Domain `NA-Domain` (was `NA-Kingdom`). Every TIC taxonomy has exactly 7 ranks.
+- **Stable FOTU, GOTU and SOTU numbers**, counted from the cluster's lowest zOTU number; no two clusters share a
+  number.
+- **Main zOTU**: the first zOTU of each SOTU in `Map-SOTU-ZOTU.tab` is the one with the most reads (ties: the lowest
+  number). It gives the SOTU's sequence in `SOTUs-Seqs-TIC.fasta` and its place in `SOTUs-Tree-nj-TIC.tre`.
+- **`Incertae Sedis` is kept when a known name follows it**, e.g. a known genus in an unplaced family keeps its name
+  instead of a made-up GOTU.
+- **Thresholds are checked**: the `ComplexTICArgs` similarities must satisfy species ≥ genus ≥ family, otherwise TIC
+  stops with an error that says so.
+
+### b. SILVA 144 or newer
+- **TIC clusters with the Kingdom** (TIClust's `--silva-144`): zOTUs of different Kingdoms never share a FOTU, GOTU
+  or SOTU, so each SOTU has exactly one Kingdom in the `-8Levels` files.
+- **`NA-Kingdom`** in `-8Levels` files when a lower rank is known but no Kingdom was found, instead of an empty rank
+  inside the lineage. Rows known only to Domain keep an empty Kingdom in the ZOTU, OTU and TAC files.
+- **Phylum `Incertae Sedis` gives no Kingdom**: it occurs under four bacterial Kingdoms in SILVA 144, and the lookup
+  by phylum kept whichever Kingdom it read last.
+- **TAC Kingdom from the centroid**: the Kingdom of a TAC OTU in `-8Levels` files is its centroid's, whose taxonomy
+  the row shows. It could come from another zOTU of the OTU.
+- **One decision per run** whether the database is SILVA 144 or newer: its path, if that names a version, else SINA's
+  results. A eukaryotic lineage of 7 or more ranks no longer counts as SILVA 144.
+
+### c. SILVA 138 or older
+- **No `-8Levels` files and no `README_Taxonomy_Levels.txt`**, in the analysis and (with `-iz`) in the sample zips.
+  They were written with the phylum in the Kingdom's place.
+- **The phylum is never taken for a Kingdom**: without a SILVA version in the database path, 1.0.0 took any lineage
+  of 7 or more ranks for SILVA 144, and a eukaryotic lineage is that long.
+
+### d. TIC file names
+- `ZOTUs-Table_OnlyBacteria-FullTaxonomy.tab` is now `ZOTU-Table-OnlyBacteria-FullTaxonomy.tab`, and
+  `ZOTUs-Table_All-FullTaxonomy.tab` is now `ZOTU-Table-All-FullTaxonomy.tab`, as the explanation page always said.
+  TIClust's own `-8Levels` copies are not kept; TACTIC writes its `-8Levels` files as before.
+
+### e. Reading SINA's results
+- One reader for the analysis and the per-sample step: a CSV reader that finds the `lca_tax_slv` column by its name.
+  A quoted comma no longer moves the taxonomy to another column.
+- A zOTU that SINA left out keeps its record with an empty taxonomy, and a warning names it. It used to disappear
+  from `ZOTUs-Seqs.fasta` and `OTUs-Seqs.fasta` while its table row stayed; in the per-sample step the whole sample
+  failed.
+- A SINA file without `lca_tax_slv`, or with a sequence twice, stops with an error that names the file.
+
+### f. The same results in every run
+- The pooled reads follow the order in which the samples finish preprocessing, and usearch broke ties between
+  sequences with equal read counts by that order and the number of threads. Now the uniques are sorted by read count
+  and then by sequence before denoising and OTU clustering, zOTU and OTU tables list their rows in number order
+  (`Zotu2` before `Zotu10`) and their samples likewise (`S2` before `S10`), and the zOTU and OTU FASTA files are
+  sorted by number.
+
+### g. Explanation pages
+- ZOTU, OTU and TAC: the taxonomy is SINA's, from Domain to Genus; Species is always empty, ranks SINA could not
+  assign are empty, and names such as `uncultured` or `Incertae Sedis` stay as SINA wrote them. The pages said
+  "Domain down to Species".
+- TIC: how TIC writes taxonomy (`NA-<Rank>`, FOTU, GOTU and SOTU names, `Incertae Sedis`), the main zOTU, and the
+  files that were not described: `TIC-FullTaxonomy-Sequences.fasta`, the full-taxonomy `-8Levels` files and the input
+  copies `ZOTUs-Seqs.fasta` and `ZOTUs-Table.tab`.
+- Every `-8Levels` section: written only with SILVA 144 or newer, and what `NA-Kingdom` means.
+  `README_Taxonomy_Levels.txt` names the TIC table correctly.
+
+### h. Tests
+- Test data cut from SILVA 144 NR99 (`tactic_pipeline/test/data/taxonomy_fixture/`, 169 zOTUs, made by
+  `make_fixture.py`), unit tests of every changed function, tests of the taxonomy steps with the real TIClust, and
+  golden TIC files for SILVA 138-like and SILVA 144 data (`tactic_pipeline/test/data/tic_golden/`).
+- CI runs the unit and golden tests inside the image before the end-to-end tests.
+
+### i. Changes that affect your results
+Compared with 1.0.0.
+
+**Files not affected:** none keeps exactly the same content: the rows and sample columns of every table are now
+sorted, and zOTUs or OTUs with equal read counts can get other numbers (i.h). With SILVA 138 or older and without TIC
+mode, that, and rarely a low-abundance zOTU or OTU, is all that changes.
+
+**Files affected:**
+- every run: the zOTU and OTU numbers and the order of rows and samples in every table, and rarely a low-abundance
+  zOTU or OTU (i.h);
+- TIC mode: all TIC files (`SOTUs-*`, `Map-*.tab`, `ZOTU-Table-*-FullTaxonomy.tab`, `TIC-FullTaxonomy-Sequences.fasta`)
+  and `PICRUSt2-Inputs/TIC_Pipeline__*` (i.a, i.b, i.f); with SILVA 144 or newer also (i.c);
+- SILVA 144 or newer: the `-8Levels` files (i.c, i.d, i.i);
+- SILVA 138 or older: `-8Levels` files and `README_Taxonomy_Levels.txt` are no longer written; rarely the taxonomy
+  of every file (i.e);
+- broken SINA runs only: `ZOTUs-Seqs.fasta`, `OTUs-Seqs.fasta` and the files made from them (i.g).
+
+| Change | Effect | Affects | Reproduce the 1.0.0 result with 1.1.0? |
+|---|---|---|---|
+| i.a New FOTU, GOTU and SOTU numbers; `NA-` names for unknown ranks | 2 Low | BiotaWiz and command line, TIC mode: TIC files | **No**: run 1.0.0 |
+| i.b Known genera under `Incertae Sedis` keep their names | 3 Medium | BiotaWiz and command line, TIC mode: TIC files | **No**: run 1.0.0 |
+| i.c SILVA ≥ 144: SOTUs never mix Kingdoms | 2 Low | BiotaWiz and command line, TIC mode, SILVA ≥ 144: TIC files | **No**: run 1.0.0 |
+| i.d SILVA ≥ 144: `NA-Kingdom` instead of an empty Kingdom | 1 Very low | BiotaWiz and command line, SILVA ≥ 144: `-8Levels` files | **Not needed**: the rank was missing |
+| i.e SILVA ≤ 138: no `-8Levels` files; the phylum never taken for a Kingdom | 2 Low (4 High in the rare second case) | BiotaWiz and command line, SILVA ≤ 138: `-8Levels` files; with a database path without SILVA version and `-snbf`: taxonomy everywhere | **Not needed**: they were wrong |
+| i.f Two TIC table names | 1 Very low | BiotaWiz and command line, TIC mode: the full-taxonomy tables | **Yes**: rename the files |
+| i.g zOTUs that SINA left out are kept | 1 Very low | BiotaWiz and command line, broken SINA runs: FASTA files | **Not needed** |
+| i.h zOTU and OTU numbers, then identical results in every run | 2 Low | BiotaWiz and command line: every file with zOTU or OTU numbers | **No**: 1.0.0's numbering depended on chance |
+| i.i SILVA ≥ 144: TAC Kingdom from the centroid | 1 Very low | BiotaWiz and command line, TAC mode, SILVA ≥ 144: `OTUs-*-TAC-8Levels.*` | **Not needed** |
+
+#### i.a New FOTU, GOTU and SOTU numbers; `NA-` names for unknown ranks
+TIClust 2.1.0 numbers each FOTU, GOTU and SOTU from its lowest zOTU number, and writes unknown ranks as `NA-Phylum`,
+`NA-Class`, `NA-Order` and an unknown Domain as `NA-Domain`. Which zOTUs form each cluster is otherwise the same as
+with TIClust 1.0.8, except where TIClust 1.0.8 gave two clusters the same number and the tables merged them.
+
+**Effect: 2 Low.** The names and numbers change, the clusters practically not. FOTU, GOTU and SOTU numbers are
+labels within one run: compare runs by taxonomy or sequence, never by these numbers.
+
+**Affects:** you, if all of these apply:
+- **Interface:** BiotaWiz or command line.
+- **Your run:** TIC mode.
+- **Files you used downstream:** the TIC files, by SOTU number or by the names of unknown ranks.
+
+**Reproduce the 1.0.0 result with 1.1.0: No.** Run 1.0.0.
+
+#### i.b Known genera under `Incertae Sedis` keep their names
+SILVA marks unplaced taxa as `Incertae Sedis`, e.g. a genus whose family is unknown. TIClust 1.0.8 counted
+`Incertae Sedis` as unknown and replaced it and every rank below with made-up names (FOTU, GOTU). TIClust 2.1.0 keeps
+it, and the known name after it, when a known name follows. Zero-, one- or many-SOTU genera can therefore change,
+and so can the SOTUs of these zOTUs, which are now grouped under their real genus.
+
+**Effect: 3 Medium.** Only taxa under an unplaced rank change, but for them both the names and the SOTUs can change.
+SILVA 144 has about 8,000 such lineages with a known genus in an unplaced family.
+
+**Affects:** you, if all of these apply:
+- **Interface:** BiotaWiz or command line.
+- **Your run:** TIC mode, with zOTUs classified under `Incertae Sedis`.
+- **Files you used downstream:** the TIC files.
+
+**Reproduce the 1.0.0 result with 1.1.0: No.** Run 1.0.0.
+
+#### i.c SILVA ≥ 144: SOTUs never mix Kingdoms
+With SILVA 144 or newer, TIClust now clusters with the Kingdom. Bacteria known only to Domain or Kingdom from
+different Kingdoms could share a FOTU, GOTU or SOTU; such a SOTU got one Kingdom in the `-8Levels` files, which was
+wrong for some of its zOTUs. They are now in separate SOTUs.
+
+**Effect: 2 Low.** Only zOTUs known at most to their Kingdom are affected, and only when such zOTUs of different
+Kingdoms are very similar. Their SOTUs split, so there can be a few more, smaller SOTUs.
+
+**Affects:** you, if all of these apply:
+- **Interface:** BiotaWiz or command line.
+- **Your run:** TIC mode with SILVA 144 or newer.
+- **Files you used downstream:** the TIC files, in particular SOTUs without a known phylum.
+
+**Reproduce the 1.0.0 result with 1.1.0: No.** Run 1.0.0.
+
+#### i.d SILVA ≥ 144: `NA-Kingdom` instead of an empty Kingdom
+In `-8Levels` files, a row with a known rank below Domain but no Kingdom found reads `NA-Kingdom` instead of an
+empty rank inside the lineage (`Bacteria;;Pseudomonadota;…`), which most tools read as a broken lineage. Rows known
+only to Domain keep the empty Kingdom in ZOTU, OTU and TAC files. A zOTU of phylum `Incertae Sedis` found only through
+its phylum also gets `NA-Kingdom`: this phylum occurs under four Kingdoms, and 1.0.0 took whichever it read last.
+
+**Effect: 1 Very low.** With SILVA 144 and SINA such rows practically never occur.
+
+**Affects:** you, if all of these apply:
+- **Interface:** BiotaWiz or command line.
+- **Your run:** SILVA 144 or newer.
+- **Files you used downstream:** the `-8Levels` files.
+
+**Reproduce the 1.0.0 result with 1.1.0: Not needed.** The rank was missing.
+
+#### i.e SILVA ≤ 138: no `-8Levels` files; the phylum never taken for a Kingdom
+1. 1.0.0 also wrote `-8Levels` files and `README_Taxonomy_Levels.txt` with SILVA 138 or older, with the phylum in the
+   Kingdom's place (`Bacteria;Bacillota;Bacillota;…`), in the analysis and, with `-iz`, in every sample's zip. 1.1.0
+   writes the 7-level files only, as the explanation pages said. Samples processed by 1.0.0 are reused with their
+   zips; process them again with `-fp` to drop those files.
+2. If the database path names no SILVA version, TACTIC decides from SINA's results. 1.0.0 took any lineage of 7 or
+   more ranks for SILVA 144; with SILVA 138, eukaryotic lineages are that long (they are kept with `-snbf`). It then
+   removed the 2nd rank, the phylum, from every taxonomy as if it were the Kingdom. 1.1.0 looks only for a Kingdom (a
+   2nd rank ending in `-ati`).
+
+**Effect: 2 Low** for case 1: the files were wrong; the 7-level files are unchanged. **4 High** in the rare case 2:
+every taxonomy lacked the phylum.
+
+**Affects:** you, if all of these apply:
+- **Interface:** BiotaWiz or command line.
+- **Your run:** SILVA 138 or older; for case 2 also a database path without a SILVA version and `-snbf`.
+- **Files you used downstream:** any `-8Levels` file; in case 2 the taxonomy of every file.
+
+**Reproduce the 1.0.0 result with 1.1.0: Not needed.** Use the 7-level files.
+
+#### i.f Two TIC table names
+`ZOTUs-Table_OnlyBacteria-FullTaxonomy.tab` is now `ZOTU-Table-OnlyBacteria-FullTaxonomy.tab`, and
+`ZOTUs-Table_All-FullTaxonomy.tab` is now `ZOTU-Table-All-FullTaxonomy.tab`; the same for their `-8Levels` files and
+`PICRUSt2-Inputs/TIC_Pipeline__*` files. The contents are those of i.a to i.c.
+
+**Effect: 1 Very low.** Names only.
+
+**Affects:** you, if all of these apply:
+- **Interface:** BiotaWiz or command line.
+- **Your run:** TIC mode.
+- **Files you used downstream:** the full-taxonomy tables, read by a script that uses the old names.
+
+**Reproduce the 1.0.0 result with 1.1.0: Yes.** Rename the files.
+
+#### i.g zOTUs that SINA left out are kept
+If SINA leaves out a zOTU, the zOTU keeps its record in `ZOTUs-Seqs.fasta` (or `OTUs-Seqs.fasta`) with an empty
+taxonomy, and a warning names it. 1.0.0 dropped it from the FASTA but kept its table row, so the trees, TAC, TIC and
+PICRUSt2 worked on fewer sequences than the table had. In the per-sample step (`-iz`), the sample failed and was listed
+in `Missed_samples.txt`.
+
+**Effect: 1 Very low.** Only runs in which SINA failed for some sequences.
+
+**Affects:** you, if all of these apply:
+- **Interface:** BiotaWiz or command line.
+- **Your run:** a run whose log warns about sequences missing from SINA's results.
+- **Files you used downstream:** the FASTA files, trees and the TAC and TIC files.
+
+**Reproduce the 1.0.0 result with 1.1.0: Not needed.**
+
+#### i.h zOTU and OTU numbers, then identical results in every run
+Before denoising and OTU clustering, the unique sequences are now sorted by read count and then by sequence. In 1.0.0
+sequences with equal read counts came in the order in which the samples finished preprocessing, which differs
+between runs and with the number of threads. zOTUs with equal read counts are therefore numbered differently once,
+and a low-abundance zOTU or OTU can be kept or dropped differently. Tables list zOTUs, OTUs and samples in number
+order. The intermediate files in `Shared/` (`derep.fasta`, `relabel.tab`) still follow the order in which samples
+finish; the result files do not.
+
+**Effect: 2 Low.** Numbers change once. In a test with six sample orders and 1 or 8 threads, the OTU mode gave 12 or
+13 OTUs and TAC grouped different zOTUs; with the fixed order all 12 runs gave identical files.
+
+**Affects:** you, if all of these apply:
+- **Interface:** BiotaWiz or command line.
+- **Your run:** any.
+- **Files you used downstream:** any file with zOTU or OTU numbers, or scripts that read samples by column position.
+
+**Reproduce the 1.0.0 result with 1.1.0: No.** 1.0.0's numbering depended on chance; a second 1.0.0 run could give
+other numbers too.
+
+#### i.i SILVA ≥ 144: TAC Kingdom from the centroid
+The Kingdom of a TAC OTU in `OTUs-*-TAC-8Levels.*` is now that of its centroid zOTU, whose taxonomy the row shows.
+1.0.0 took the first zOTU of the OTU with a Kingdom, so an OTU whose centroid is known only to Domain could get the
+Kingdom of another zOTU.
+
+**Effect: 1 Very low.** Only TAC OTUs whose centroid is known only to Domain.
+
+**Affects:** you, if all of these apply:
+- **Interface:** BiotaWiz or command line.
+- **Your run:** TAC mode with SILVA 144 or newer.
+- **Files you used downstream:** `OTUs-Table-TAC-8Levels.tab`, `OTUs-Seqs-TAC-8Levels.fasta`.
+
+**Reproduce the 1.0.0 result with 1.1.0: Not needed.**
+
 ## [1.0.0] - 2026-11-06
 
 **Re-released on 2026-11-06.** The first build of 1.0.0, released on 2026-10-23, was withdrawn. This build contains

@@ -1,0 +1,5 @@
+# Written by regenerate.py. The golden tests stop when ticlust, vsearch or the test data differ.
+ticlust	2.1.0
+vsearch	vsearch v2.29.3_linux_x86_64
+pandas	3.1.2
+fixture	da776f00341d50ce00518deaa2753b00fca94237ecadb1a6a938c3a3692c97e8

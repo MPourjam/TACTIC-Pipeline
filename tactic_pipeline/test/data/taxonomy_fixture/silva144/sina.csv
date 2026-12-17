@@ -1,0 +1,170 @@
+name,align_cutoff_head_slv,align_cutoff_tail_slv,align_filter_slv,align_quality_slv,aligned_slv,lca_tax_slv,nearest_slv,turn
+Zotu1,0,0,,99,2024-01-01 00:00:00,Bacteria;Pseudomonadati;Pseudomonadota;Gammaproteobacteria;Enterobacterales;Enterobacteriaceae;Escherichia-Shigella;,DQ818897.1.1454~0.995,none
+Zotu2,0,0,,99,2024-01-01 00:00:00,Bacteria;Incertae Sedis;Candidatus Hydrogenedentota;Candidatus Hydrogenedentia;Candidatus Hydrogenedentales;Candidatus Hydrogenedentaceae;Candidatus Hydrogenedens;,OBEP010220442.1.1510~0.995,none
+Zotu3,0,0,,99,2024-01-01 00:00:00,Unclassified;,DAOOBP010000124.749.2386~0.995,none
+Zotu4,0,0,,99,2024-01-01 00:00:00,Bacteria;Thermotogati;Thermotogota;Thermotogae;Kosmotogales;Kosmotogaceae;Mesotoga;Petrotogaceae bacterium;,CAXXLB010000002.517270.518787~0.995,none
+Zotu5,0,0,,99,2024-01-01 00:00:00,Bacteria;Pseudomonadati;Pseudomonadota;Alphaproteobacteria;Rhodobacterales;Roseobacteraceae;Roseovarius--other;Roseovarius sp.;,MT829660.1.1332~0.995,none
+Zotu6,0,0,,99,2024-01-01 00:00:00,Bacteria;Bacillati;Minisyncoccota;Candidatus Saccharimonadia;Incertae Sedis;Incertae Sedis;Incertae Sedis;metagenome;,OBEP011139107.1.1410~0.995,none
+Zotu7,0,0,,99,2024-01-01 00:00:00,Bacteria;Bacillati;Vulcanimicrobiota;Incertae Sedis;Incertae Sedis;Incertae Sedis;Incertae Sedis;uncultured bacterium;,AB364824.1.1467~0.995,none
+Zotu8,0,0,,99,2024-01-01 00:00:00,Bacteria;Pseudomonadati;Incertae Sedis;Incertae Sedis;FW113;Incertae Sedis;Incertae Sedis;,JN502703.1.1443~0.995,none
+Zotu9,0,0,,99,2024-01-01 00:00:00,Bacteria;Bacillati;Clostridiota;Clostridia;Acetivibrionales;Lachnospiraceae;Blautia;uncultured bacterium;,FJ879925.1.1493~0.995,none
+Zotu10,0,0,,99,2024-01-01 00:00:00,Archaea;Methanobacteriati;Methanobacteriota;Methanobacteria;Methanobacteriales;Methanobacteriaceae;Methanobrevibacter;,OP852022.1.1330~0.995,none
+Zotu11,0,0,,99,2024-01-01 00:00:00,Bacteria;Pseudomonadati--other;Bacteroidota;Bacteroidia;Bacteroidales;Bacteroidaceae;Bacteroides;,HQ792938.1.1456~0.995,none
+Zotu12,0,0,,99,2024-01-01 00:00:00,Bacteria;Pseudomonadati--other;Planctomycetota;Pla3 lineage;Incertae Sedis;Incertae Sedis;Incertae Sedis;,OBEP011057179.1.1503~0.995,none
+Zotu13,0,0,,99,2024-01-01 00:00:00,Archaea;Nanobdellati;Nanobdellota;Nanoarchaeia--other;Candidatus Woesearchaeales;Incertae Sedis;Incertae Sedis;,OBAT01022913.1.1437~0.995,none
+Zotu14,0,0,,99,2024-01-01 00:00:00,Bacteria;Bacillati;,KC463675.1.1436~0.995,none
+Zotu15,0,0,,99,2024-01-01 00:00:00,Bacteria;Pseudomonadati;Incertae Sedis;Incertae Sedis;Incertae Sedis;Incertae Sedis;Incertae Sedis;,OBEP010248741.1.1523~0.995,none
+Zotu16,0,0,,99,2024-01-01 00:00:00,Bacteria;Bacillati;Actinomycetota;Actinomycetes;Frankiales--other;Incertae Sedis;Incertae Sedis;,KF097007.1.1333~0.995,none
+Zotu17,0,0,,99,2024-01-01 00:00:00,Bacteria;Fusobacteriati;Fusobacteriota;Fusobacteriia;Fusobacteriales;Leptotrichiaceae;Leptotrichia;uncultured bacterium;,JQ452633.1.1379~0.995,none
+Zotu18,0,0,,99,2024-01-01 00:00:00,Bacteria;Pseudomonadati;Pseudomonadota;Alphaproteobacteria;Hyphomicrobiales;Hyphomicrobiaceae;Hyphomicrobium;,OBAT01036414.1.1436~0.995,none
+Zotu19,0,0,,99,2024-01-01 00:00:00,Bacteria;Pseudomonadati;,GU118491.1.1426~0.995,none
+Zotu20,0,0,,99,2024-01-01 00:00:00,Bacteria;Bacillati;Clostridiota;Clostridia;Acetivibrionales;uncultured;uncultured;,OBAT01046147.1.1486~0.995,none
+Zotu21,0,0,,99,2024-01-01 00:00:00,Bacteria;Bacillati;Bacillota;Bacilli;Staphylococcales;Staphylococcaceae;Macrococcus;,JF155101.1.1375~0.995,none
+Zotu22,0,0,,99,2024-01-01 00:00:00,Bacteria;Thermotogati;Candidatus Hydrothermota;Candidatus Hydrothermia;Candidatus Hydrothermales;Candidatus Hydrothermaceae;Candidatus Hydrothermus;Deltaproteobacteria bacterium;,JALXBD010000115.602.2035~0.995,none
+Zotu23,0,0,,99,2024-01-01 00:00:00,Bacteria;Pseudomonadati;Pseudomonadota;,JANZXA010000035.3843.5329~0.995,none
+Zotu24,0,0,,99,2024-01-01 00:00:00,Bacteria;Bacillati;Clostridiota;Clostridia;Acetivibrionales;Oscillospiraceae;Faecalibacterium;,JBKTOG010000011.39941.41472~0.995,none
+Zotu25,0,0,,99,2024-01-01 00:00:00,Bacteria;,MN822624.1.1366~0.995,none
+Zotu26,0,0,,99,2024-01-01 00:00:00,Bacteria;Pseudomonadati;Sva0485;Incertae Sedis;Incertae Sedis;Incertae Sedis;Candidatus Acidulidesulfobacterium;Candidatus Acidulodesulfobacterium sp.;,DAIEAS010000045.388.1913~0.995,none
+Zotu27,0,0,,99,2024-01-01 00:00:00,Bacteria;Pseudomonadati--other;Planctomycetota;Planctomycetia;Pirellulales;Pirellulaceae;Pirellula--other;metagenome;,OBEP010822999.1.1483~0.995,none
+Zotu28,0,0,,99,2024-01-01 00:00:00,Bacteria;Pseudomonadati;Incertae Sedis;Incertae Sedis;SAR324 clade;Incertae Sedis;Incertae Sedis;,OBEP010886820.1.1348~0.995,none
+Zotu29,0,0,,99,2024-01-01 00:00:00,Bacteria;Pseudomonadati--other;Incertae Sedis;Incertae Sedis;Incertae Sedis;Incertae Sedis;Incertae Sedis;,OBAT01047702.1.1476~0.995,none
+Zotu30,0,0,,99,2024-01-01 00:00:00,Bacteria;Pseudomonadati--other;Bacteroidota;Bacteroidia;Bacteroidales;Bacteroidaceae;Bacteroides;,EU766389.1.1363~0.995,none
+Zotu31,0,0,,99,2024-01-01 00:00:00,Bacteria;Pseudomonadati--other;Lentisphaerota;Oligosphaeria;,OBEP010247102.1.1475~0.995,none
+Zotu32,0,0,,99,2024-01-01 00:00:00,Bacteria;Pseudomonadati;Pseudomonadota;Gammaproteobacteria;Burkholderiales;Comamonadaceae;Rubrivivax--other+Ideonella--other;,LN870664.1.1390~0.995,none
+Zotu33,0,0,,99,2024-01-01 00:00:00,Bacteria;Incertae Sedis;Candidatus Bipolaricaulota;Candidatus Bipolaricaulia;Incertae Sedis;Incertae Sedis;Candidatus Acetithermum;Candidatus Bipolaricaulota bacterium;,JAVQXX010000007.28691.30222~0.995,none
+Zotu34,0,0,,99,2024-01-01 00:00:00,Bacteria;Incertae Sedis;Candidatus Sumerlaeota;Candidatus Sumerlaeia;Candidatus Sumerlaeales;Candidatus Sumerlaeaceae;Candidatus Sumerlaea;,OBEP011347736.1.1518~0.995,none
+Zotu35,0,0,,99,2024-01-01 00:00:00,Bacteria;Fusobacteriati;Fusobacteriota;Fusobacteriia;Fusobacteriales;Fusobacteriaceae;Fusobacterium--other;,AMCI01001173.35.1542~0.995,none
+Zotu36,0,0,,99,2024-01-01 00:00:00,Bacteria;Pseudomonadati;Pseudomonadota;Gammaproteobacteria;Arenicellales;Arenicellaceae;Incertae Sedis;,OBEP011267986.1.1494~0.995,none
+Zotu37,0,0,,99,2024-01-01 00:00:00,Bacteria;Incertae Sedis;Candidatus Bipolaricaulota;Candidatus Bipolaricaulia;Incertae Sedis;Incertae Sedis;AOM-SR-B11;metagenome;,OBEP011291023.1.1518~0.995,none
+Zotu38,0,0,,99,2024-01-01 00:00:00,Bacteria;Pseudomonadati;Pseudomonadota;Gammaproteobacteria;Enterobacterales;Enterobacteriaceae;Escherichia-Shigella;,KX880950.1.1206~0.995,none
+Zotu39,0,0,,99,2024-01-01 00:00:00,Bacteria;Pseudomonadati--other;Bacteroidota;Bacteroidia;Bacteroidales;Bacteroidaceae;Bacteroides;uncultured organism;,HQ770685.1.1445~0.995,none
+Zotu40,0,0,,99,2024-01-01 00:00:00,Bacteria;Pseudomonadati;Pseudomonadota;Gammaproteobacteria;Burkholderiales;Oxalobacteraceae;uncultured;,KM252982.1.1445~0.995,none
+Zotu41,0,0,,99,2024-01-01 00:00:00,Bacteria;Pseudomonadati--other;Bacteroidota;Saprospiria;Saprospirales;Lewinellaceae;OLB8;,JAHZTE010660892.1.1394~0.995,none
+Zotu42,0,0,,99,2024-01-01 00:00:00,Bacteria;Pseudomonadati--other;,OBEP011421354.1.1479~0.995,none
+Zotu43,0,0,,99,2024-01-01 00:00:00,Bacteria;Pseudomonadati;Incertae Sedis;Incertae Sedis;Incertae Sedis;Incertae Sedis;Incertae Sedis;,OBEP011059784.1.1486~0.995,none
+Zotu44,0,0,,99,2024-01-01 00:00:00,Bacteria;Incertae Sedis;Candidatus Bipolaricaulota;Candidatus Bipolaricaulia;Incertae Sedis;Incertae Sedis;AOM-SR-B11;,OBEP010754786.1.1520~0.995,none
+Zotu45,0,0,,99,2024-01-01 00:00:00,Bacteria;Bacillati;Bacillota;Bacilli;Bacillales;,JBGWAD010000002.61388.62880~0.995,none
+Zotu46,0,0,,99,2024-01-01 00:00:00,Bacteria;Incertae Sedis;Candidatus Hinthialibacterota;Candidatus Hinthialibacteria;Candidatus Hinthialibacterales;Candidatus Hinthialibacteraceae;Incertae Sedis;,JN527194.1.1324~0.995,none
+Zotu47,0,0,,99,2024-01-01 00:00:00,Bacteria;,OBEP011421354.1.1479~0.995,none
+Zotu48,0,0,,99,2024-01-01 00:00:00,Bacteria;Bacillati;Clostridiota;Clostridia;Acetivibrionales;Oscillospiraceae;Faecalibacterium;,DQ794259.1.1382~0.995,none
+Zotu49,0,0,,99,2024-01-01 00:00:00,Bacteria;Pseudomonadati;Pseudomonadota;Gammaproteobacteria;Enterobacterales;Enterobacteriaceae;Escherichia-Shigella;Escherichia coli O157:H7;,HQ658163.1.1498~0.995,none
+Zotu50,0,0,,99,2024-01-01 00:00:00,Bacteria;Incertae Sedis;Candidatus Hydrogenedentota;Candidatus Hydrogenedentia;Candidatus Hydrogenedentales;Candidatus Hydrogenedentaceae;Candidatus Hydrogenedens;,FPLS01025418.19.1545~0.995,none
+Zotu51,0,0,,99,2024-01-01 00:00:00,Bacteria;Bacillati;Actinomycetota;Actinomycetes;Kitasatosporales;Streptomycetaceae;Streptomyces;Streptomyces tsusimaensis;,KF668664.1.1330~0.995,none
+Zotu52,0,0,,99,2024-01-01 00:00:00,Bacteria;Bacillati;,EU475418.1.1376~0.995,none
+Zotu53,0,0,,99,2024-01-01 00:00:00,Bacteria;Pseudomonadati--other;Planctomycetota;Phycisphaerae;Sedimentisphaerales;Incertae Sedis;Incertae Sedis;,OBEP010983994.1.1506~0.995,none
+Zotu54,0,0,,99,2024-01-01 00:00:00,Bacteria;Pseudomonadati--other;Candidatus Zixiibacteriota;Incertae Sedis;Incertae Sedis;Incertae Sedis;Incertae Sedis;,OBEP011080248.1.1520~0.995,none
+Zotu55,0,0,,99,2024-01-01 00:00:00,Bacteria;Fusobacteriati;Fusobacteriota;Fusobacteriia;Fusobacteriales;Leptotrichiaceae;Leptotrichia;,JQ477728.1.1371~0.995,none
+Zotu56,0,0,,99,2024-01-01 00:00:00,Bacteria;Bacillati;Clostridiota;Clostridia;Acetivibrionales;Oscillospiraceae;Faecalibacterium;,FPLO01003739.16.1506~0.995,none
+Zotu57,0,0,,99,2024-01-01 00:00:00,Bacteria;Bacillati;Cyanobacteriota;Cyanophyceae;Nostocales;Nostocaceae--other;Cronbergia;Cronbergia siamensis SAG 11.82;,KM019950.1.1461~0.995,none
+Zotu58,0,0,,99,2024-01-01 00:00:00,Bacteria;Bacillati;Bacillota;Bacilli;Lactobacillales;Streptococcaceae;Streptococcus;Streptococcus pneumoniae;,CAAYRH010000009.3349.4898~0.995,none
+Zotu59,0,0,,99,2024-01-01 00:00:00,Bacteria;Bacillati;Actinomycetota;Actinomycetes;Kitasatosporales;Streptomycetaceae;Streptomyces;Streptomyces tendae;,MW471632.1.1397~0.995,none
+Zotu60,0,0,,99,2024-01-01 00:00:00,Bacteria;Pseudomonadati--other;Fidelibacterota;Incertae Sedis;Incertae Sedis;Incertae Sedis;Incertae Sedis;uncultured bacterium;,KY241625.1.1421~0.995,none
+Zotu61,0,0,,99,2024-01-01 00:00:00,Bacteria;Bacillati;Bacillota;Bacilli;Staphylococcales;Staphylococcaceae;Staphylococcus;,D83363.1.1475~0.995,none
+Zotu62,0,0,,99,2024-01-01 00:00:00,Bacteria;Pseudomonadati--other;Kiritimatiellota;Kiritimatiellia--other;WCHB1-41;Incertae Sedis;Incertae Sedis;metagenome;,OBAT01046511.1.1537~0.995,none
+Zotu63,0,0,,99,2024-01-01 00:00:00,Bacteria;Thermotogati;Thermotogota;Thermotogae;Thermotogales--other;Fervidobacteriaceae;Fervidobacterium;,KT453626.1.1322~0.995,none
+Zotu64,0,0,,99,2024-01-01 00:00:00,Bacteria;Pseudomonadati;Pseudomonadota;Gammaproteobacteria;Aeromonadales;Succinivibrionaceae;UCG-001;,HQ399921.1.1525~0.995,none
+Zotu65,0,0,,99,2024-01-01 00:00:00,Bacteria;Fusobacteriati;Fusobacteriota;Fusobacteriia;Fusobacteriales;Fusobacteriaceae;Fusobacterium;,JQ472358.1.1392~0.995,none
+Zotu66,0,0,,99,2024-01-01 00:00:00,Archaea;Methanobacteriati--other;Thermoplasmatota;Candidatus Poseidoniia;Candidatus Poseidoniales;Candidatus Poseidoniaceae;Candidatus Poseidonia;,AB919377.1.1309~0.995,none
+Zotu67,0,0,,99,2024-01-01 00:00:00,Bacteria;Pseudomonadati--other;Bacteroidota;Chitinophagia;Chitinophagales;Incertae Sedis;Pampinifervens;,OBEP011493148.1.1443~0.995,none
+Zotu68,0,0,,99,2024-01-01 00:00:00,Bacteria;Incertae Sedis;Candidatus Bipolaricaulota;Candidatus Bipolaricaulia;Incertae Sedis;Incertae Sedis;Incertae Sedis;,KU196631.1.1475~0.995,none
+Zotu69,0,0,,99,2024-01-01 00:00:00,Bacteria;Bacillati;Minisyncoccota;Minisyncoccia;Incertae Sedis;Incertae Sedis;Incertae Sedis;,DASWWS010000001.100336.102057~0.995,none
+Zotu70,0,0,,99,2024-01-01 00:00:00,Bacteria;Bacillati;Minisyncoccota;Candidatus Saccharimonadia;Candidatus Nanogingivalales;Incertae Sedis;Incertae Sedis;,HJ352601.1.1382~0.995,none
+Zotu71,0,0,,99,2024-01-01 00:00:00,Eukaryota;Excavata;Metamonada;Parabasalia;Spirotrichonymphea;pool A symbiont group;,OP289682.1.1449~0.995,none
+Zotu72,0,0,,99,2024-01-01 00:00:00,Bacteria;Pseudomonadati--other;Kiritimatiellota;Kiritimatiellia--other;,OBEP010819685.1.1243~0.995,none
+Zotu73,0,0,,99,2024-01-01 00:00:00,Bacteria;Bacillati;Clostridiota;,HQ751999.1.1444~0.995,none
+Zotu74,0,0,,99,2024-01-01 00:00:00,Bacteria;Bacillati;,EU134934.1.1320~0.995,none
+Zotu75,0,0,,99,2024-01-01 00:00:00,Bacteria;Bacillati;Bacillota;Bacilli;Lactobacillales;Streptococcaceae;Streptococcus;uncultured bacterium;,JQ460644.1.1405~0.995,none
+Zotu76,0,0,,99,2024-01-01 00:00:00,Bacteria;Pseudomonadati;Sva0485;Incertae Sedis;Incertae Sedis;Incertae Sedis;Candidatus Acidulidesulfobacterium;,FJ358872.1.1521~0.995,none
+Zotu77,0,0,,99,2024-01-01 00:00:00,Bacteria;Bacillati;Clostridiota;Clostridia;Acetivibrionales;Oscillospiraceae;Faecalibacterium;uncultured bacterium;,EU762802.1.1335~0.995,none
+Zotu78,0,0,,99,2024-01-01 00:00:00,Archaea;Incertae Sedis;Candidatus Korarchaeota;Candidatus Korarchaeia;Candidatus Korarchaeales;Candidatus Korarchaeaceae;Candidatus Methanodesulfokora;,GQ228725.1.1260~0.995,none
+Zotu79,0,0,,99,2024-01-01 00:00:00,Bacteria;Pseudomonadati;Pseudomonadota;Alphaproteobacteria;,JF793953.1.1350~0.995,none
+Zotu80,0,0,,99,2024-01-01 00:00:00,Bacteria;Pseudomonadati--other;Acidobacteriota;Vicinamibacteria;Vicinamibacterales;,HM438216.1.1498~0.995,none
+Zotu81,0,0,,99,2024-01-01 00:00:00,Bacteria;Bacillati;Cyanobacteriota;Cyanophyceae;Nostocales;Nostocaceae;Cronbergia;,JANFBS010002040.15885.17350~0.995,none
+Zotu82,0,0,,99,2024-01-01 00:00:00,Bacteria;Pseudomonadati--other;Chlorobiota;Incertae Sedis;Incertae Sedis;Candidatus Kryptoniaceae;Incertae Sedis;,OBEP011123105.2.1446~0.995,none
+Zotu83,0,0,,99,2024-01-01 00:00:00,Bacteria;Thermotogati;Candidatus Sysuimicrobiota;Candidatus Sysuimicrobiia;Candidatus Sysuimicrobiales;Candidatus Kaftiobacteriaceae;Candidatus Kaftiobacterium;,DQ906878.1.1467~0.995,none
+Zotu84,0,0,,99,2024-01-01 00:00:00,Bacteria;Bacillati;Incertae Sedis;Incertae Sedis;Incertae Sedis;Incertae Sedis;Incertae Sedis;,CAVTRM010000014.307681.309216~0.995,none
+Zotu85,0,0,,99,2024-01-01 00:00:00,Bacteria;Pseudomonadati;Incertae Sedis;Incertae Sedis;SAR324 clade;Incertae Sedis;Incertae Sedis;uncultured bacterium;,KC357942.1.1249~0.995,none
+Zotu86,0,0,,99,2024-01-01 00:00:00,Bacteria;Incertae Sedis;Candidatus Bipolaricaulota;Candidatus Bipolaricaulia;Incertae Sedis;Incertae Sedis;AOM-SR-B11;,JQ816807.1.1484~0.995,none
+Zotu87,0,0,,99,2024-01-01 00:00:00,Bacteria;Pseudomonadati--other;Incertae Sedis;Incertae Sedis;Incertae Sedis;Incertae Sedis;Incertae Sedis;,OBEP010804206.1.1506~0.995,none
+Zotu88,0,0,,99,2024-01-01 00:00:00,Bacteria;Pseudomonadati;Sva0485;Incertae Sedis;Incertae Sedis;Incertae Sedis;Candidatus Acidulidesulfobacterium;,OBEP011362341.1.1519~0.995,none
+Zotu89,0,0,,99,2024-01-01 00:00:00,Bacteria;Bacillati;,HM461201.1.1470~0.995,none
+Zotu90,0,0,,99,2024-01-01 00:00:00,Eukaryota;Amorphea;Obazoa;Opisthokonta;Nucletmycea;Fungi;Dikarya;Basidiomycota;Agaricomycotina;Agaricomycetes;Agaricales;Pleurotaceae;Pleurotus;,OBEP011509675.8.1237~0.995,none
+Zotu91,0,0,,99,2024-01-01 00:00:00,Bacteria;Bacillati;Bacillota;Bacilli;Lactobacillales;Streptococcaceae;Streptococcus;,HM340490.1.1369~0.995,none
+Zotu92,0,0,,99,2024-01-01 00:00:00,Bacteria;Pseudomonadati;Pseudomonadota;Gammaproteobacteria;Burkholderiales;Comamonadaceae;Piscinibacter--other;,OBEP011051850.1.1342~0.995,none
+Zotu93,0,0,,99,2024-01-01 00:00:00,Bacteria;Pseudomonadati--other;Gemmatimonadota;Gemmatimonadia;MD2902-B12;Incertae Sedis;Incertae Sedis;,OBEP010715041.1.1514~0.995,none
+Zotu94,0,0,,99,2024-01-01 00:00:00,Bacteria;Pseudomonadati;Incertae Sedis;Incertae Sedis;SAR324 clade;Incertae Sedis;Incertae Sedis;,OBEP011477489.1.1470~0.995,none
+Zotu95,0,0,,99,2024-01-01 00:00:00,Bacteria;Incertae Sedis;Incertae Sedis;Incertae Sedis;Incertae Sedis;Incertae Sedis;Incertae Sedis;,JBDRXZ010000164.2134.3647~0.995,none
+Zotu96,0,0,,99,2024-01-01 00:00:00,Bacteria;Pseudomonadati--other;PAUC34f;Incertae Sedis;Incertae Sedis;Incertae Sedis;Incertae Sedis;,OBEP011038439.1.1336~0.995,none
+Zotu97,0,0,,99,2024-01-01 00:00:00,Bacteria;Pseudomonadati;Incertae Sedis;Incertae Sedis;SAR324 clade;Incertae Sedis;Incertae Sedis;,OBEP010828591.1.1472~0.995,none
+Zotu98,0,0,,99,2024-01-01 00:00:00,Bacteria;Fusobacteriati;Fusobacteriota;Fusobacteriia;Fusobacteriales;Leptotrichiaceae;Pseudoleptotrichia;,JQ476835.1.1389~0.995,none
+Zotu99,0,0,,99,2024-01-01 00:00:00,Bacteria;Bacillati;Chloroflexota--other;Anaerolineae;Aggregatilineales;uncultured;uncultured;,OBEP011039017.1.1460~0.995,none
+Zotu100,0,0,,99,2024-01-01 00:00:00,Bacteria;Pseudomonadati;Pseudomonadota;,HM630208.1.1384~0.995,none
+Zotu101,0,0,,99,2024-01-01 00:00:00,Bacteria;Pseudomonadati;Pseudomonadota;Alphaproteobacteria;Incertae Sedis;Incertae Sedis;Incertae Sedis;,EU050759.1.1420~0.995,none
+Zotu102,0,0,,99,2024-01-01 00:00:00,Bacteria;Pseudomonadati--other;Chlorobiota;Incertae Sedis;Incertae Sedis;Candidatus Kryptoniaceae;Incertae Sedis;,AB486984.1.1378~0.995,none
+Zotu103,0,0,,99,2024-01-01 00:00:00,Bacteria;Pseudomonadati--other;Bacteroidota;Bacteroidia;Bacteroidales;Muribaculaceae;Incertae Sedis;,AY990526.1.1300~0.995,none
+Zotu104,0,0,,99,2024-01-01 00:00:00,Bacteria;Pseudomonadati--other;Bacteroidota;Bacteroidia;Bacteroidales;Bacteroidaceae;Bacteroides;uncultured bacterium;,FJ362932.1.1350~0.995,none
+Zotu105,0,0,,99,2024-01-01 00:00:00,Bacteria;Pseudomonadati--other;Kiritimatiellota;Kiritimatiellia--other;WCHB1-41;Incertae Sedis;Incertae Sedis;,OBEP010171486.1.1538~0.995,none
+Zotu106,0,0,,99,2024-01-01 00:00:00,Bacteria;Bacillati;Actinomycetota;Actinomycetes;Kitasatosporales;Streptomycetaceae;,KF917528.1.1468~0.995,none
+Zotu107,0,0,,99,2024-01-01 00:00:00,Bacteria;,EU134934.1.1320~0.995,none
+Zotu108,0,0,,99,2024-01-01 00:00:00,Bacteria;Pseudomonadati;Desulfovibrionota;Desulfovibrionia;Desulfovibrionales;Desulfomicrobiaceae;,AJ277886.1.1463~0.995,none
+Zotu109,0,0,,99,2024-01-01 00:00:00,Bacteria;Pseudomonadati--other;Gemmatimonadota;Gemmatimonadia;Gaopeijiales;Gaopeijiaceae;Gaopeijia;,KJ817540.1.1525~0.995,none
+Zotu110,0,0,,99,2024-01-01 00:00:00,Archaea;Promethearchaeati;Promethearchaeota;Incertae Sedis;Incertae Sedis;Incertae Sedis;Incertae Sedis;Candidatus Thorarchaeota archaeon MP11T_1;,PJET01000033.1.1095~0.995,none
+Zotu111,0,0,,99,2024-01-01 00:00:00,Bacteria;Pseudomonadati;,KC463675.1.1436~0.995,none
+Zotu112,0,0,,99,2024-01-01 00:00:00,Bacteria;Fusobacteriati;Fusobacteriota;Fusobacteriia;Fusobacteriales;Fusobacteriaceae;Fusobacterium;,BNJV01002366.192498.193988~0.995,none
+Zotu113,0,0,,99,2024-01-01 00:00:00,Bacteria;Incertae Sedis;Candidatus Hydrogenedentota;Candidatus Hydrogenedentia;Candidatus Hydrogenedentales;Candidatus Hydrogenedentaceae;Candidatus Hydrogenedens;,OBEP011171540.1.1398~0.995,none
+Zotu114,0,0,,99,2024-01-01 00:00:00,Bacteria;Incertae Sedis;Candidatus Dadaibacteriota;Candidatus Dadaibacteriia;Incertae Sedis;CSP1-2;Incertae Sedis;,KC569812.1.1375~0.995,none
+Zotu115,0,0,,99,2024-01-01 00:00:00,Archaea;Thermoproteati;Thermoproteota;Nitrososphaeria;Nitrosopumilales;Nitrosopumilaceae;Candidatus Nitrosomarinus;,MK120378.1.914~0.995,none
+Zotu116,0,0,,99,2024-01-01 00:00:00,Bacteria;Pseudomonadati--other;Bacteroidota;Bacteroidia;Bacteroidales;Muribaculaceae;Incertae Sedis;,EF098119.1.1403~0.995,none
+Zotu117,0,0,,99,2024-01-01 00:00:00,Bacteria;Pseudomonadati--other;Kiritimatiellota;Kiritimatiellia--other;WCHB1-41;Incertae Sedis;Incertae Sedis;uncultured Verrucomicrobia bacterium;,AM774216.1.1446~0.995,none
+Zotu118,0,0,,99,2024-01-01 00:00:00,Bacteria;Bacillati;Desulfotomaculota;Negativicutes;Selenomonadales;Selenomonadaceae;Centipeda;,JQ466167.1.1402~0.995,none
+Zotu119,0,0,,99,2024-01-01 00:00:00,Bacteria;Pseudomonadati--other;Bacteroidota;Bacteroidia;Bacteroidales;Incertae Sedis;ML635J-40 aquatic group;,JN463423.1.1301~0.995,none
+Zotu120,0,0,,99,2024-01-01 00:00:00,Bacteria;Pseudomonadati;Pseudomonadota;Epsilonproteobacteria;Campylobacterales;Sulfurovaceae;Sulfurovum;,OR045731.1.1434~0.995,none
+Zotu121,0,0,,99,2024-01-01 00:00:00,Bacteria;Fusobacteriati;,JN468882.1.1426~0.995,none
+Zotu122,0,0,,99,2024-01-01 00:00:00,Bacteria;Pseudomonadati;Pseudomonadota;Alphaproteobacteria;Incertae Sedis;Neomegalonemataceae--other;Incertae Sedis;uncultured Rhizobiales bacterium;,JQ515564.1.1451~0.995,none
+Zotu123,0,0,,99,2024-01-01 00:00:00,Bacteria;Pseudomonadati;Pseudomonadota;Gammaproteobacteria;Pseudomonadales;,EU328079.1.1496~0.995,none
+Zotu124,0,0,,99,2024-01-01 00:00:00,Bacteria;Bacillati;Clostridiota;Clostridia;Acetivibrionales;Oscillospiraceae;,OBAT01005372.1.1489~0.995,none
+Zotu125,0,0,,99,2024-01-01 00:00:00,Bacteria;Incertae Sedis;Candidatus Sumerlaeota;Candidatus Sumerlaeia;Candidatus Sumerlaeales;Candidatus Sumerlaeaceae;Candidatus Sumerlaea;metagenome;,OBEP010966913.1.1520~0.995,none
+Zotu126,0,0,,99,2024-01-01 00:00:00,Bacteria;Thermotogati;Candidatus Sysuimicrobiota;Candidatus Sysuimicrobiia;Candidatus Sysuimicrobiales;Candidatus Segetimicrobiaceae;Candidatus Segetimicrobium;,WNFW01024802.2825.4345~0.995,none
+Zotu127,0,0,,99,2024-01-01 00:00:00,Bacteria;Pseudomonadati--other;Fidelibacterota;Incertae Sedis;Incertae Sedis;Incertae Sedis;Incertae Sedis;,CEOW01001747.2775.4304~0.995,none
+Zotu128,0,0,,99,2024-01-01 00:00:00,Bacteria;Fusobacteriati;Fusobacteriota;Fusobacteriia;Fusobacteriales;Leptotrichiaceae;Pseudoleptotrichia;,JQ467020.1.1377~0.995,none
+Zotu129,0,0,,99,2024-01-01 00:00:00,Bacteria;,OBAT01025536.1.1492~0.995,none
+Zotu130,0,0,,99,2024-01-01 00:00:00,Bacteria;Bacillati;Actinomycetota;Actinomycetes;Kitasatosporales;Streptomycetaceae;,ON520697.1.1295~0.995,none
+Zotu131,0,0,,99,2024-01-01 00:00:00,Bacteria;Pseudomonadati;Desulfobacterota;Desulfobacteria;Desulfobacterales;,OBAT01045866.1.1521~0.995,none
+Zotu132,0,0,,99,2024-01-01 00:00:00,Bacteria;Bacillati;,AB824575.1.1548~0.995,none
+Zotu133,0,0,,99,2024-01-01 00:00:00,Bacteria;Pseudomonadati;Incertae Sedis;Incertae Sedis;SAR324 clade;Incertae Sedis;Incertae Sedis;,OBEP010895407.1.1465~0.995,none
+Zotu134,0,0,,99,2024-01-01 00:00:00,Bacteria;Pseudomonadati;Incertae Sedis;Incertae Sedis;Incertae Sedis;Incertae Sedis;Incertae Sedis;metagenome;,OBAT01025745.1.1518~0.995,none
+Zotu135,0,0,,99,2024-01-01 00:00:00,Bacteria;Incertae Sedis;Candidatus Bipolaricaulota;Candidatus Bipolaricaulia;Incertae Sedis;Incertae Sedis;Incertae Sedis;,HE604704.1.1429~0.995,none
+Zotu136,0,0,,99,2024-01-01 00:00:00,Bacteria;Incertae Sedis;Candidatus Hinthialibacterota;Candidatus Hinthialibacteria;Candidatus Hinthialibacterales;Candidatus Hinthialibacteraceae;Incertae Sedis;,JAZHCH013335203.3.1210~0.995,none
+Zotu137,0,0,,99,2024-01-01 00:00:00,Bacteria;Bacillati;Chloroflexota--other;Anaerolineae;Anaerolineales;Anaerolineaceae;Levilinea;,OBAT01020052.1.1456~0.995,none
+Zotu138,0,0,,99,2024-01-01 00:00:00,Bacteria;Pseudomonadati--other;Candidatus Babelota;Candidatus Babeliae;Candidatus Babelales;Incertae Sedis;UBA12411;,OBAT01033188.1.1495~0.995,none
+Zotu139,0,0,,99,2024-01-01 00:00:00,Bacteria;Bacillati;Bacillota;Bacilli;Lactobacillales;Streptococcaceae;Streptococcus;,AY897989.1.1415~0.995,none
+Zotu140,0,0,,99,2024-01-01 00:00:00,Bacteria;Incertae Sedis;Candidatus Sumerlaeota;Candidatus Sumerlaeia;Candidatus Sumerlaeales;Candidatus Sumerlaeaceae;Candidatus Sumerlaea;,KF911174.1.1467~0.995,none
+Zotu141,0,0,,99,2024-01-01 00:00:00,Bacteria;Incertae Sedis;Candidatus Hydrogenedentota;Candidatus Hydrogenedentia;Candidatus Hydrogenedentales;Candidatus Hydrogenedentaceae;Candidatus Hydrogenedens;,JBGOPQ0101386957.130.1650~0.995,none
+Zotu142,0,0,,99,2024-01-01 00:00:00,Bacteria;Pseudomonadati;Pseudomonadota;Gammaproteobacteria;Burkholderiales--other;Zoogloeaceae;Thauera;,JN391774.1.1496~0.995,none
+Zotu143,0,0,,99,2024-01-01 00:00:00,Bacteria;Fusobacteriati;,JQ465706.1.1385~0.995,none
+Zotu144,0,0,,99,2024-01-01 00:00:00,Bacteria;Pseudomonadati;Pseudomonadota;Epsilonproteobacteria;Campylobacterales;Sulfurovaceae;uncultured;uncultured bacterium;,JN874168.1.1477~0.995,none
+Zotu145,0,0,,99,2024-01-01 00:00:00,Bacteria;Bacillati;Bacillota;Bacilli;Lactobacillales;Streptococcaceae;Streptococcus;,JF149170.1.1367~0.995,none
+Zotu146,0,0,,99,2024-01-01 00:00:00,Bacteria;Pseudomonadati;Pseudomonadota;Gammaproteobacteria;Enterobacterales;Enterobacteriaceae;Escherichia-Shigella;,OBEP010604004.1.1490~0.995,none
+Zotu147,0,0,,99,2024-01-01 00:00:00,Bacteria;Pseudomonadati--other;Bacteroidota;Bacteroidia;Bacteroidales;Bacteroidaceae;Bacteroides;,DQ824313.1.1395~0.995,none
+Zotu148,0,0,,99,2024-01-01 00:00:00,Bacteria;Pseudomonadati;Pseudomonadota;Gammaproteobacteria;Enterobacterales;Enterobacteriaceae;Escherichia-Shigella;,JQ186287.1.1373~0.995,none
+Zotu149,0,0,,99,2024-01-01 00:00:00,Bacteria;Thermotogati;Candidatus Sysuimicrobiota;Candidatus Sysuimicrobiia;Candidatus Sysuimicrobiales;Candidatus Humicultoraceae;Incertae Sedis;,JAVKIF010000002.198044.199588~0.995,none
+Zotu150,0,0,,99,2024-01-01 00:00:00,Bacteria;Pseudomonadati--other;Acidobacteriota;Terriglobia;Subgroup 18;Incertae Sedis;Incertae Sedis;,AB240315.1.1493~0.995,none
+Zotu151,0,0,,99,2024-01-01 00:00:00,Bacteria;Fusobacteriati;Fusobacteriota;Fusobacteriia;Fusobacteriales;Leptotrichiaceae;Incertae Sedis;,OBEP010030969.1.1474~0.995,none
+Zotu152,0,0,,99,2024-01-01 00:00:00,Bacteria;Thermotogati;Candidatus Sysuimicrobiota;Candidatus Sysuimicrobiia;Candidatus Sysuimicrobiales;Candidatus Segetimicrobiaceae;Candidatus Segetimicrobium;,JBAIGL010004528.2892.4414~0.995,none
+Zotu153,0,0,,99,2024-01-01 00:00:00,Bacteria;Bacillati;Clostridiota;Clostridia;Acetivibrionales;Oscillospiraceae;Faecalibacterium;,OBAT01047300.1.1476~0.995,none
+Zotu154,0,0,,99,2024-01-01 00:00:00,Bacteria;Thermotogati;Thermotogota;Thermotogae;Mesoaciditogales;Mesoaciditogaceae;Athalassotoga;,JABEBX010016688.11759.13281~0.995,none
+Zotu155,0,0,,99,2024-01-01 00:00:00,Unclassified;,AB262491.1.1519~0.995,none
+Zotu156,0,0,,99,2024-01-01 00:00:00,Bacteria;,JALYEE010031650.6.1280~0.995,none
+Zotu157,0,0,,99,2024-01-01 00:00:00,Bacteria;Pseudomonadati;,HM461201.1.1470~0.995,none
+Zotu158,0,0,,99,2024-01-01 00:00:00,Bacteria;Bacillati;Clostridiota;Clostridia;Acetivibrionales;Oscillospiraceae;UCG-001;,GU303815.1.1496~0.995,none
+Zotu159,0,0,,99,2024-01-01 00:00:00,Bacteria;Bacillati;Actinomycetota;,OBEP011677338.1.1479~0.995,none
+Zotu160,0,0,,99,2024-01-01 00:00:00,Bacteria;Pseudomonadati--other;Chlorobiota;Incertae Sedis;Incertae Sedis;Candidatus Kryptoniaceae;Incertae Sedis;,OBEP011111131.1.1492~0.995,none
+Zotu161,0,0,,99,2024-01-01 00:00:00,Bacteria;Bacillati;Clostridiota;Clostridia;Acetivibrionales;Lachnospiraceae;Blautia;,EU778811.1.1338~0.995,none
+Zotu162,0,0,,99,2024-01-01 00:00:00,Bacteria;Pseudomonadati;Incertae Sedis;Incertae Sedis;SAR324 clade;Incertae Sedis;Incertae Sedis;,KT275150.1.1486~0.995,none
+Zotu163,0,0,,99,2024-01-01 00:00:00,Bacteria;,FPLS01045936.14.1298~0.995,none
+Zotu164,0,0,,99,2024-01-01 00:00:00,Bacteria;Incertae Sedis;Candidatus Dadaibacteriota;Candidatus Dadaibacteriia;Incertae Sedis;CSP1-2;Incertae Sedis;,JAZHCC010271490.40.1585~0.995,none
+Zotu165,0,0,,99,2024-01-01 00:00:00,Bacteria;Pseudomonadati;Pseudomonadota;Gammaproteobacteria;Incertae Sedis;Incertae Sedis;Incertae Sedis;,OBAT01025253.1.1488~0.995,none
+Zotu166,0,0,,99,2024-01-01 00:00:00,Bacteria;Bacillati;Clostridiota;Clostridia;Acetivibrionales;Lachnospiraceae;Blautia;,EU462192.1.1392~0.995,none
+Zotu167,0,0,,99,2024-01-01 00:00:00,Bacteria;Pseudomonadati;Pseudomonadota;Gammaproteobacteria;TDNP-Wbc97-11-7-16;Incertae Sedis;Incertae Sedis;,OBEP011316419.1.1496~0.995,none
+Zotu168,0,0,,99,2024-01-01 00:00:00,Bacteria;Bacillati;Actinomycetota;Actinomycetes;,JN049467.1.1451~0.995,none
+Zotu169,0,0,,99,2024-01-01 00:00:00,Bacteria;Bacillati;,JQ465706.1.1385~0.995,none
