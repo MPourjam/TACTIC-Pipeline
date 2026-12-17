@@ -1,0 +1,206 @@
+zotu_id	case	group	silva_accession	note
+Zotu1	Merge	5	DQ818897.1.1454	genus Escherichia-Shigella
+Zotu2	K	Incertae Sedis	OBEP010220442.1.1510	
+Zotu3	Other	Unclassified	DAOOBP010000124.749.2386	SINA's 'Unclassified;' on a Eukaryota sequence
+Zotu4	K	Thermotogati	CAXXLB010000002.517270.518787	
+Zotu4	Source	organism	CAXXLB010000002.517270.518787	Petrotogaceae bacterium
+Zotu5	K	Pseudomonadati	MT829660.1.1332	
+Zotu5	Source	organism	MT829660.1.1332	Roseovarius sp.
+Zotu6	IS-last	Order	OBEP011139107.1.1410	
+Zotu6	Source	organism	OBEP011139107.1.1410	metagenome
+Zotu7	IS-last	Class	AB364824.1.1467	
+Zotu7	Source	organism	AB364824.1.1467	uncultured bacterium
+Zotu8	IS-phylum	Pseudomonadati	JN502703.1.1443	
+Zotu9	Merge	2	FJ879925.1.1493	genus Blautia
+Zotu9	Source	organism	FJ879925.1.1493	uncultured bacterium
+Zotu9	Ties	2	FJ879925.1.1493	most reads, equal totals
+Zotu10	Archaea	Methanobacteriati	OP852022.1.1330	
+Zotu11	Merge	1	HQ792938.1.1456	genus Bacteroides
+Zotu11	Ties	1	HQ792938.1.1456	most reads, equal totals
+Zotu12	IS-last	Order	OBEP011057179.1.1503	
+Zotu13	Archaea	Nanobdellati	OBAT01022913.1.1437	
+Zotu14	Twin-K	1	KC463675.1.1436	Kingdom-only Bacillati
+Zotu15	IS-last	Phylum	OBEP010248741.1.1523	
+Zotu16	K	Bacillati	KF097007.1.1333	
+Zotu17	K	Fusobacteriati	JQ452633.1.1379	
+Zotu17	Source	organism	JQ452633.1.1379	uncultured bacterium
+Zotu18	K	Pseudomonadati	OBAT01036414.1.1436	
+Zotu19	LCA	Kingdom	GU118491.1.1426	
+Zotu20	SINA-text	uncultured family	OBAT01046147.1.1486	made up: renamed as SILVA <= 138 writes it
+Zotu21	K	Bacillati	JF155101.1.1375	
+Zotu22	K	Thermotogati	JALXBD010000115.602.2035	
+Zotu22	Source	organism	JALXBD010000115.602.2035	Deltaproteobacteria bacterium
+Zotu23	LCA	Phylum	JANZXA010000035.3843.5329	
+Zotu24	Merge	4	JBKTOG010000011.39941.41472	genus Faecalibacterium
+Zotu25	LCA	Domain	MN822624.1.1366	
+Zotu26	IS-mid	Family	DAIEAS010000045.388.1913	
+Zotu26	Source	organism	DAIEAS010000045.388.1913	Candidatus Acidulodesulfobacterium sp.
+Zotu27	K	Pseudomonadati--other	OBEP010822999.1.1483	
+Zotu27	Source	organism	OBEP010822999.1.1483	metagenome
+Zotu28	IS-mid	Class	OBEP010886820.1.1348	
+Zotu29	IS-last	Phylum	OBAT01047702.1.1476	
+Zotu30	Merge	1	EU766389.1.1363	genus Bacteroides
+Zotu31	LCA	Class	OBEP010247102.1.1475	
+Zotu32	K	Pseudomonadati	LN870664.1.1390	
+Zotu33	K	Incertae Sedis	JAVQXX010000007.28691.30222	
+Zotu33	Source	organism	JAVQXX010000007.28691.30222	Candidatus Bipolaricaulota bacterium
+Zotu34	K	Incertae Sedis	OBEP011347736.1.1518	
+Zotu35	K	Fusobacteriati	AMCI01001173.35.1542	
+Zotu36	K	Pseudomonadati	OBEP011267986.1.1494	
+Zotu37	K	Incertae Sedis	OBEP011291023.1.1518	
+Zotu37	Source	organism	OBEP011291023.1.1518	metagenome
+Zotu38	Merge	5	KX880950.1.1206	genus Escherichia-Shigella
+Zotu39	Merge	1	HQ770685.1.1445	genus Bacteroides
+Zotu39	Source	organism	HQ770685.1.1445	uncultured organism
+Zotu39	Ties	1	HQ770685.1.1445	most reads, equal totals
+Zotu40	SINA-text	uncultured genus	KM252982.1.1445	made up: renamed as SILVA <= 138 writes it
+Zotu41	K	Pseudomonadati--other	JAHZTE010660892.1.1394	
+Zotu42	Twin-D	2	OBEP011421354.1.1479	Kingdom-only Pseudomonadati--other
+Zotu43	IS-last	Phylum	OBEP011059784.1.1486	
+Zotu44	K	Incertae Sedis	OBEP010754786.1.1520	
+Zotu45	LCA	Order	JBGWAD010000002.61388.62880	
+Zotu46	K	Incertae Sedis	JN527194.1.1324	
+Zotu47	Twin-D	2	OBEP011421354.1.1479-twin	twin of Zotu42 (2 changes), labelled Bacteria
+Zotu48	Merge	4	DQ794259.1.1382	genus Faecalibacterium
+Zotu49	Merge	5	HQ658163.1.1498	genus Escherichia-Shigella
+Zotu49	Source	organism	HQ658163.1.1498	Escherichia coli O157:H7
+Zotu50	IS-mid	Kingdom	FPLS01025418.19.1545	
+Zotu51	K	Bacillati	KF668664.1.1330	
+Zotu51	Source	organism	KF668664.1.1330	Streptomyces tsusimaensis
+Zotu52	LCA	Kingdom	EU475418.1.1376	
+Zotu53	IS-last	Family	OBEP010983994.1.1506	
+Zotu54	IS-last	Class	OBEP011080248.1.1520	
+Zotu55	K	Fusobacteriati	JQ477728.1.1371	
+Zotu56	Merge	4	FPLO01003739.16.1506	genus Faecalibacterium
+Zotu57	Homonym	Cronbergia	KM019950.1.1461	family Nostocaceae--other
+Zotu57	Source	organism	KM019950.1.1461	Cronbergia siamensis SAG 11.82
+Zotu58	Merge	3	CAAYRH010000009.3349.4898	genus Streptococcus
+Zotu58	Source	organism	CAAYRH010000009.3349.4898	Streptococcus pneumoniae
+Zotu59	K	Bacillati	MW471632.1.1397	
+Zotu59	Source	organism	MW471632.1.1397	Streptomyces tendae
+Zotu60	K	Pseudomonadati--other	KY241625.1.1421	
+Zotu60	Source	organism	KY241625.1.1421	uncultured bacterium
+Zotu61	K	Bacillati	D83363.1.1475	
+Zotu62	SINA-text	--other	OBAT01046511.1.1537	
+Zotu62	Source	organism	OBAT01046511.1.1537	metagenome
+Zotu63	K	Thermotogati	KT453626.1.1322	
+Zotu64	Homonym	UCG-001	HQ399921.1.1525	family Succinivibrionaceae
+Zotu65	K	Fusobacteriati	JQ472358.1.1392	
+Zotu66	Archaea	Methanobacteriati--other	AB919377.1.1309	
+Zotu67	IS-mid	Family	OBEP011493148.1.1443	
+Zotu68	IS-mid	Kingdom	KU196631.1.1475	
+Zotu69	IS-last	Order	DASWWS010000001.100336.102057	
+Zotu70	K	Bacillati	HJ352601.1.1382	
+Zotu71	Other	Eukaryota	OP289682.1.1449	
+Zotu72	LCA	Class	OBEP010819685.1.1243	
+Zotu73	LCA	Phylum	HQ751999.1.1444	
+Zotu74	Twin-D	1	EU134934.1.1320	Kingdom-only Bacillati
+Zotu75	Merge	3	JQ460644.1.1405	genus Streptococcus
+Zotu75	Source	organism	JQ460644.1.1405	uncultured bacterium
+Zotu76	IS-mid	Family	FJ358872.1.1521	
+Zotu77	Merge	4	EU762802.1.1335	genus Faecalibacterium
+Zotu77	Source	organism	EU762802.1.1335	uncultured bacterium
+Zotu78	Archaea	Incertae Sedis	GQ228725.1.1260	
+Zotu79	LCA	Class	JF793953.1.1350	
+Zotu80	LCA	Order	HM438216.1.1498	
+Zotu81	Homonym	Cronbergia	JANFBS010002040.15885.17350	family Nostocaceae
+Zotu82	IS-mid	Order	OBEP011123105.2.1446	
+Zotu83	K	Thermotogati	DQ906878.1.1467	
+Zotu84	IS-phylum	Bacillati	CAVTRM010000014.307681.309216	
+Zotu85	IS-mid	Class	KC357942.1.1249	
+Zotu85	Source	organism	KC357942.1.1249	uncultured bacterium
+Zotu86	IS-mid	Family	JQ816807.1.1484	
+Zotu87	IS-phylum	Pseudomonadati--other	OBEP010804206.1.1506	
+Zotu88	IS-mid	Family	OBEP011362341.1.1519	
+Zotu89	Twin-K	2	HM461201.1.1470-twin	twin of Zotu157 (2 changes), labelled Bacteria;Bacillati
+Zotu90	Other	Eukaryota long	OBEP011509675.8.1237	
+Zotu91	Merge	3	HM340490.1.1369	genus Streptococcus
+Zotu91	Ties	3	HM340490.1.1369	most reads, equal totals
+Zotu92	K	Pseudomonadati	OBEP011051850.1.1342	
+Zotu93	IS-last	Family	OBEP010715041.1.1514	
+Zotu94	IS-mid	Class	OBEP011477489.1.1470	
+Zotu95	IS-phylum	Incertae Sedis	JBDRXZ010000164.2134.3647	
+Zotu96	IS-last	Class	OBEP011038439.1.1336	
+Zotu97	IS-mid	Class	OBEP010828591.1.1472	
+Zotu98	K	Fusobacteriati	JQ476835.1.1389	
+Zotu99	SINA-text	uncultured family	OBEP011039017.1.1460	made up: renamed as SILVA <= 138 writes it
+Zotu100	LCA	Phylum	HM630208.1.1384	
+Zotu101	K	Pseudomonadati	EU050759.1.1420	
+Zotu102	IS-mid	Order	AB486984.1.1378	
+Zotu103	K	Pseudomonadati--other	AY990526.1.1300	
+Zotu104	Merge	1	FJ362932.1.1350	genus Bacteroides
+Zotu104	Source	organism	FJ362932.1.1350	uncultured bacterium
+Zotu105	IS-last	Family	OBEP010171486.1.1538	
+Zotu106	LCA	Family	KF917528.1.1468	
+Zotu107	Twin-D	1	EU134934.1.1320-twin	twin of Zotu74 (2 changes), labelled Bacteria
+Zotu108	LCA	Family	AJ277886.1.1463	
+Zotu109	K	Pseudomonadati--other	KJ817540.1.1525	
+Zotu110	Archaea	Promethearchaeati	PJET01000033.1.1095	
+Zotu110	Source	organism	PJET01000033.1.1095	Candidatus Thorarchaeota archaeon MP11T_1
+Zotu111	Twin-K	1	KC463675.1.1436-twin	twin of Zotu14 (2 changes), labelled Bacteria;Pseudomonadati
+Zotu112	K	Fusobacteriati	BNJV01002366.192498.193988	
+Zotu113	IS-mid	Kingdom	OBEP011171540.1.1398	
+Zotu114	IS-mid	Order	KC569812.1.1375	
+Zotu115	Archaea	Thermoproteati	MK120378.1.914	
+Zotu116	K	Pseudomonadati--other	EF098119.1.1403	
+Zotu117	IS-last	Family	AM774216.1.1446	
+Zotu117	Source	organism	AM774216.1.1446	uncultured Verrucomicrobia bacterium
+Zotu118	K	Bacillati	JQ466167.1.1402	
+Zotu119	K	Pseudomonadati--other	JN463423.1.1301	
+Zotu120	K	Pseudomonadati	OR045731.1.1434	
+Zotu121	LCA	Kingdom	JN468882.1.1426	
+Zotu121	Single	1	JN468882.1.1426	reads only in S2
+Zotu122	IS-mid	Order	JQ515564.1.1451	
+Zotu122	Source	organism	JQ515564.1.1451	uncultured Rhizobiales bacterium
+Zotu123	LCA	Order	EU328079.1.1496	
+Zotu124	LCA	Family	OBAT01005372.1.1489	
+Zotu125	IS-mid	Kingdom	OBEP010966913.1.1520	
+Zotu125	Source	organism	OBEP010966913.1.1520	metagenome
+Zotu126	K	Thermotogati	WNFW01024802.2825.4345	
+Zotu127	IS-last	Class	CEOW01001747.2775.4304	
+Zotu128	K	Fusobacteriati	JQ467020.1.1377	
+Zotu129	LCA	Domain	OBAT01025536.1.1492	
+Zotu130	LCA	Family	ON520697.1.1295	
+Zotu131	LCA	Order	OBAT01045866.1.1521	
+Zotu132	LCA	Kingdom	AB824575.1.1548	
+Zotu133	IS-mid	Class	OBEP010895407.1.1465	
+Zotu134	IS-last	Phylum	OBAT01025745.1.1518	
+Zotu134	Source	organism	OBAT01025745.1.1518	metagenome
+Zotu135	IS-mid	Kingdom	HE604704.1.1429	
+Zotu136	K	Incertae Sedis	JAZHCH013335203.3.1210	
+Zotu137	K	Bacillati	OBAT01020052.1.1456	
+Zotu138	IS-mid	Family	OBAT01033188.1.1495	
+Zotu139	Merge	3	AY897989.1.1415	genus Streptococcus
+Zotu140	IS-mid	Kingdom	KF911174.1.1467	
+Zotu141	K	Incertae Sedis	JBGOPQ0101386957.130.1650	
+Zotu142	SINA-text	--other	JN391774.1.1496	
+Zotu143	Twin-K	3	JQ465706.1.1385	Kingdom-only Fusobacteriati
+Zotu144	SINA-text	uncultured genus	JN874168.1.1477	made up: renamed as SILVA <= 138 writes it
+Zotu144	Source	organism	JN874168.1.1477	uncultured bacterium
+Zotu145	Merge	3	JF149170.1.1367	genus Streptococcus
+Zotu145	Ties	3	JF149170.1.1367	most reads, equal totals
+Zotu146	Merge	5	OBEP010604004.1.1490	genus Escherichia-Shigella
+Zotu147	Merge	1	DQ824313.1.1395	genus Bacteroides
+Zotu148	Merge	5	JQ186287.1.1373	genus Escherichia-Shigella
+Zotu149	K	Thermotogati	JAVKIF010000002.198044.199588	
+Zotu150	K	Pseudomonadati--other	AB240315.1.1493	
+Zotu151	K	Fusobacteriati	OBEP010030969.1.1474	
+Zotu152	K	Thermotogati	JBAIGL010004528.2892.4414	
+Zotu153	Merge	4	OBAT01047300.1.1476	genus Faecalibacterium
+Zotu154	K	Thermotogati	JABEBX010016688.11759.13281	
+Zotu155	Other	Unclassified	AB262491.1.1519	SINA's 'Unclassified;' on a Eukaryota sequence
+Zotu156	LCA	Domain	JALYEE010031650.6.1280	
+Zotu157	Twin-K	2	HM461201.1.1470	Kingdom-only Pseudomonadati
+Zotu158	Homonym	UCG-001	GU303815.1.1496	family Oscillospiraceae
+Zotu159	LCA	Phylum	OBEP011677338.1.1479	
+Zotu160	IS-mid	Order	OBEP011111131.1.1492	
+Zotu161	Merge	2	EU778811.1.1338	genus Blautia
+Zotu162	IS-mid	Class	KT275150.1.1486	
+Zotu163	LCA	Domain	FPLS01045936.14.1298	
+Zotu164	IS-mid	Order	JAZHCC010271490.40.1585	
+Zotu165	IS-last	Order	OBAT01025253.1.1488	
+Zotu166	Merge	2	EU462192.1.1392	genus Blautia
+Zotu166	Ties	2	EU462192.1.1392	most reads, equal totals
+Zotu167	K	Pseudomonadati	OBEP011316419.1.1496	
+Zotu168	LCA	Class	JN049467.1.1451	
+Zotu169	Twin-K	3	JQ465706.1.1385-twin	twin of Zotu143 (2 changes), labelled Bacteria;Bacillati

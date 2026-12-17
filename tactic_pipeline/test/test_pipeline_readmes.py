@@ -8,6 +8,7 @@ from tactic_pipeline.analysis.analysis_helper import (
     write_all_pipeline_readmes,
     prepare_picrust2_input,
     remove_intermediate_files,
+    write_taxonomy_levels_readme,
 )
 from tactic_pipeline.analysis.readme_html import parse_readme_text, render_readme_html
 
@@ -89,6 +90,37 @@ def test_get_pipeline_readme_content_tic():
     assert "Invalid-Tax-Seqs-TIC.fasta" in content
     assert "ZOTU-Table-OnlyBacteria-FullTaxonomy.tab" in content
     assert "ZOTU-Table-All-FullTaxonomy.tab" in content
+
+
+def flat(text: str) -> str:
+    return " ".join(text.split())
+
+
+def test_taxonomy_texts_use_the_real_tic_table_names(tmp_path):
+    readme = Path(write_taxonomy_levels_readme(str(tmp_path))).read_text(encoding="utf-8")
+    for text in (get_pipeline_readme_content("tic"), readme):
+        assert "ZOTUs-Table_" not in text and "ZOTUs-Table-OnlyBacteria" not in text
+
+
+@pytest.mark.parametrize("pipeline_type", ["zotu", "otu", "tac"])
+def test_sina_taxonomy_is_described_as_written(pipeline_type):
+    content = flat(get_pipeline_readme_content(pipeline_type))
+    assert "down to Species" not in content
+    assert "Domain, Phylum, Class, Order, Family and Genus. The Species place is always empty." \
+        in content
+    assert "'uncultured' or 'Incertae Sedis' (unplaced) are kept as SINA wrote them" in content
+    assert "(Only with SILVA >= 144," in content
+    assert "reads NA-Kingdom if a lower rank is known but no Kingdom was found" in content
+
+
+def test_tic_taxonomy_is_described(tmp_path):
+    content = flat(get_pipeline_readme_content("tic"))
+    for phrase in ("NA-Phylum, NA-Class or NA-Order", "FOTU<n> or GOTU<n>", "SOTU<n>",
+                   "'Incertae Sedis' (unplaced) is kept when a known name follows it",
+                   "(Only with SILVA >= 144,", "each SOTU has exactly one Kingdom"):
+        assert phrase in content, phrase
+    readme = flat(Path(write_taxonomy_levels_readme(str(tmp_path))).read_text(encoding="utf-8"))
+    assert "NA-Kingdom means that a lower rank is known but no Kingdom was found" in readme
 
 
 def test_get_pipeline_readme_content_picrust2():

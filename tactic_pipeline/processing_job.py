@@ -13,8 +13,10 @@ from .processing_helper import (
 from .processing_helper import system_sub as sys_sub
 from .analysis.analysis_helper import (
     build_kingdom_lookup_from_sina_csv,
+    format_taxonomy_levels,
     is_silva_144_or_newer,
     parse_sina_taxonomy,
+    read_sina_taxonomies,
     write_kingdom_enriched_fasta,
     write_kingdom_enriched_table,
 )
@@ -603,22 +605,12 @@ def addTax(input_id):
         quiet=True
     )
 
-    out_file = open('classifiedF.txt', 'w+')
-    silva_contents_header = read_file(filebasename + '.csv')
-    silva_contents = silva_contents_header[1:]
-    raw_taxonomies = [
-        line.split(',')[6]
-        for line in silva_contents
-        if len(line.split(',')) > 6
-    ]
-    is_v144_plus = is_silva_144_or_newer(SINA_ARB, sample_taxonomies=raw_taxonomies)
-    for line in silva_contents:
-        line_tokens = line.split(',')
-        silva_taxo = line_tokens[6]
-        formatted_taxo, _, _ = parse_sina_taxonomy(silva_taxo, is_v144_plus=is_v144_plus)
-        seq_name = line_tokens[0]
-        out_file.write(seq_name + '\t' + formatted_taxo + '\n')
-    out_file.close()
+    taxonomies = read_sina_taxonomies(filebasename + '.csv')
+    is_v144_plus = is_silva_144_or_newer(SINA_ARB, sample_taxonomies=taxonomies.values())
+    with open('classifiedF.txt', 'w+') as out_file:
+        for seq_name, silva_taxo in taxonomies.items():
+            formatted_taxo, _, _ = parse_sina_taxonomy(silva_taxo, is_v144_plus=is_v144_plus)
+            out_file.write(seq_name + '\t' + formatted_taxo + '\n')
 
 
 def create_final_ZOTU_table():
@@ -630,12 +622,20 @@ def create_final_ZOTU_table():
         OTU, taxonomy = line.split('\t')
         taxa_dict[OTU] = taxonomy
     table_file = read_file('zotu_table_filtered.txt')
+    missing = []
     for line in table_file:
         OTU, size = line.split('\t')
-        OTU_taxonomy = taxa_dict[OTU]
+        if OTU not in taxa_dict:  # SINA left it out: keep its reads, with an empty taxonomy
+            missing.append(OTU)
+        OTU_taxonomy = taxa_dict.get(OTU, format_taxonomy_levels([], 7))
         write_line = OTU + '\t' + size + '\t' + OTU_taxonomy + '\n'
         out_file.write(write_line)
     out_file.close()
+    if missing:
+        PREPPROC_LOG.warning(
+            "SINA gave no taxonomy for %d zOTU(s); kept with an empty taxonomy: %s",
+            len(missing), ", ".join(missing)
+        )
 
 
 def add_taxonomy_to_fasta():
@@ -701,9 +701,11 @@ def addKrona(KRONA_TOOL, table_file='ZOTUs-table.final.tab', output_html_name=""
 
 def generate_individual_zotu_8level_outputs(input_id, KRONA_TOOL):
     sina_csv = f"aligned_{input_id}.csv"
-    seq_kingdom_map, phylum_kingdom_map = build_kingdom_lookup_from_sina_csv(sina_csv)
-    if not (is_silva_144_or_newer(SINA_ARB) or bool(seq_kingdom_map)):
+    # The same SILVA >= 144 decision as addTax: only then is SINA's rank 2 a Kingdom
+    if not path.isfile(sina_csv) or not is_silva_144_or_newer(
+            SINA_ARB, sample_taxonomies=read_sina_taxonomies(sina_csv).values()):
         return
+    seq_kingdom_map, phylum_kingdom_map = build_kingdom_lookup_from_sina_csv(sina_csv)
     if path.isfile("ZOTUs-table.final.tab"):
         write_kingdom_enriched_table(
             "ZOTUs-table.final.tab",

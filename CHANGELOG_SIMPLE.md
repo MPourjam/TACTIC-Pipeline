@@ -16,7 +16,35 @@ results of different versions is explained in
 | ran TACTIC 1.0.0 with BiotaWiz 1.0.0 to 1.0.2 | your zOTU, TAC and TIC results kept even very rare zOTUs. If you want the usual filter (0.25 %), update BiotaWiz and run the analysis again. This is quick: your processed samples are reused. |
 | used spike-in normalized tables (`Spike_Normalized-*`) | run the analysis again with TACTIC 1.0.1 for more accurate absolute abundances. |
 | run TACTIC on the command line with your own arguments file | compare it with the new `TACTICPipeline_args.yml`, especially `abund_limit` and the primer trimming values. |
+| want to compare TIC results (SOTUs) from an older version with 1.1.0 | match them by taxonomy or sequence, not by SOTU number: the numbers are new in 1.1.0. |
+| have a script that opens `ZOTUs-Table_OnlyBacteria-FullTaxonomy.tab` or `ZOTUs-Table_All-FullTaxonomy.tab` | change it to the new names: `ZOTU-Table-OnlyBacteria-FullTaxonomy.tab` and `ZOTU-Table-All-FullTaxonomy.tab`. |
+| used `-8Levels` files from a run with SILVA 138 or older | use the normal files of that run instead: those `-8Levels` files were wrong. |
 | none of the above | nothing. |
+
+## 1.1.0 (2026-12-17)
+
+- **Same data, same results.** If you analyse the same samples with the same settings twice, you now get exactly
+  the same tables and sequences, with the same zOTU and SOTU numbers. (Trees can differ in the last digit of a
+  branch length, which does not matter.) Before, the computer's speed and the number of processors could change a few rare sequences and
+  the order of the numbers. Because of this fix, your first 1.1.0 run gives some sequences (e.g. `Zotu12`) a
+  different number than older versions did.
+- **New SOTU numbers (TIC mode).** A SOTU is a group of very similar sequences, roughly one species. SOTUs get new
+  numbers once with 1.1.0; after that, the same data and settings always give the same numbers. A number is only a name inside one run: to compare two runs, look at the taxonomy or the
+  sequence, never at the number.
+- **More genus names are kept.** For some bacteria, SILVA knows the genus but not the family; it then writes
+  *Incertae Sedis* ("uncertain place") for the family. TIC now keeps the genus name instead of replacing it with a
+  made-up group name.
+- **Unknown levels are easier to read.** In TIC files, a level that is not known reads `NA-Phylum`, `NA-Class`, …
+- **Newest SILVA (144 or newer): the kingdom is always right.** A SOTU no longer mixes bacteria from different
+  kingdoms, so the kingdom shown in the `-8Levels` files fits every sequence in it.
+- **Older SILVA (138 or older): no `-8Levels` files any more.** These files were wrong: they showed the phylum where
+  the kingdom should be. Use the normal files; they are correct.
+- **Two TIC tables have new names**, the ones the explanation page always used:
+  `ZOTU-Table-OnlyBacteria-FullTaxonomy.tab` and `ZOTU-Table-All-FullTaxonomy.tab`. The content is the same kind.
+- **The explanation pages** (`Output files explanation.html`) now say what the taxonomy in each file means, for
+  example why the species column is empty in the ZOTU tables.
+- **What stays the same:** the bacteria you find and their read counts. Only the numbering of some sequences changes,
+  and very rarely one sequence with very few reads.
 
 ## 1.0.1 (2026-11-05)
 

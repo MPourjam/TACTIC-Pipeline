@@ -1,6 +1,7 @@
 from pathlib import Path
 from ticlust import TICAnalysis
 
+from tactic_pipeline.analysis import analysis
 from tactic_pipeline.analysis.analysis import (
     addTax_to_table,
     cleanup as analysis_cleanup,
@@ -12,6 +13,7 @@ from tactic_pipeline.analysis.analysis_helper import (
     detect_silva_version,
     ensure_7level_semicolons_in_fasta,
     ensure_7level_semicolons_in_table,
+    finish_tic_outputs,
     format_taxonomy_levels,
     generate_kingdom_enriched_pipeline_outputs,
     has_fasta_records,
@@ -156,8 +158,8 @@ def test_restore_kingdom_in_7level_and_8level_outputs(tmp_path):
     assert sotu1_8lvl.count(";") == 7
     assert len(sotu1_8lvl.split(";")) == 8
 
-    # FullTaxonomy NA-Kingdom expansion -> NA-Domain;NA-Kingdom;... (7 semicolons)
-    na_classic = "NA-Kingdom;NA-Phylum;NA-Class;NA-Order;NA-Family;NA-Genus;NA-Species"
+    # TIClust 2.x unknown Domain -> NA-Domain;NA-Kingdom;... (7 semicolons)
+    na_classic = "NA-Domain;NA-Phylum;NA-Class;NA-Order;NA-Family;NA-Genus;NA-Species"
     na_8lvl = restore_kingdom_in_taxonomy(
         na_classic,
         seq_id="Zotu4",
@@ -237,20 +239,7 @@ def test_tic_analysis_and_dual_output_generation_with_silva_144(tmp_path):
         zotu_table_file=staged_table,
     )
     tic_analysis.run(threads=1)
-
-    for tab_f in sorted(tic_analysis.tic_wd.glob("*.tab")):
-        if not tab_f.name.startswith("Map-"):
-            ensure_7level_semicolons_in_table(str(tab_f))
-    for fa_f in sorted(tic_analysis.tic_wd.glob("*.fasta")):
-        ensure_7level_semicolons_in_fasta(str(fa_f))
-
-    invalid_tax_f = tic_dir / "Invalid-Tax-Seqs-TIC.fasta"
-    (tic_analysis.tic_wd / "Non-Bacteria-Sequences.fasta").rename(invalid_tax_f)
-    (tic_analysis.tic_wd / "SOTUs-Seq.fasta").rename(tic_dir / "SOTUs-Seqs-TIC.fasta")
-    (tic_analysis.tic_wd / "SOTUs-Table.tab").rename(tic_dir / "SOTUs-Table-TIC.tab")
-    all_full_tax = tic_analysis.tic_wd / "ZOTU-Table-All-FullTaxonomy.tab"
-    if not has_fasta_records(invalid_tax_f) and all_full_tax.exists():
-        all_full_tax.unlink()
+    finish_tic_outputs(tic_analysis)  # what tic_pipeline runs after TIClust
     for item in list(tic_analysis.tic_wd.iterdir()):
         item.rename(tic_dir / item.name)
     tic_analysis.tic_wd.rmdir()
@@ -499,6 +488,16 @@ def test_build_cluster_id_kingdom_map_edge_cases(tmp_path):
     assert "OTU3" not in cluster_k_map  # Zotu_Unclassified had no kingdom
 
 
+def test_cluster_kingdom_is_the_first_listed_zotus(tmp_path):
+    """The first zOTU listed (TAC's centroid, TIC's main zOTU) gives the cluster row its
+    taxonomy, so it alone gives the Kingdom: never another member's."""
+    map_file = tmp_path / "Map-ZOTUs-OTUs-TAC.tab"
+    map_file.write_text("Zotu5\tOTU1\nZotu6\tOTU1\nZotu7\tOTU2\nZotu8\tOTU2\n", encoding="utf-8")
+    zotu_k_map = {"Zotu6": "Bacillati", "Zotu7": "Pseudomonadati", "Zotu8": "Bacillati"}
+    assert build_cluster_id_kingdom_map(str(map_file), zotu_k_map) == {
+        **zotu_k_map, "OTU2": "Pseudomonadati"}
+
+
 def test_restore_kingdom_in_taxonomy_edge_cases():
     seq_k_map = {"Zotu1": "Bacillati"}
     phylum_k_map = {("Bacteria", "Clostridiota"): "Bacillati"}
@@ -526,7 +525,7 @@ def test_restore_kingdom_in_taxonomy_edge_cases():
     )
     assert restored_by_fasta_id == "Bacteria;Bacillati;Clostridiota;Clostridia;Acetivibrionales;Lachnospiraceae;Roseburia"
 
-    # Neither seq_id nor phylum is known: preserves slot as empty with exact semicolon count
+    # Neither seq_id nor phylum is known: NA-Kingdom, as lower ranks are filled
     unknown_tax = "Bacteria;UnknownPhylum;UnknownClass;UnknownOrder;UnknownFamily;UnknownGenus;"
     restored_unknown_7 = restore_kingdom_in_taxonomy(
         unknown_tax,
@@ -535,7 +534,8 @@ def test_restore_kingdom_in_taxonomy_edge_cases():
         phylum_kingdom_map=phylum_k_map,
         target_levels=7,
     )
-    assert restored_unknown_7 == "Bacteria;;UnknownPhylum;UnknownClass;UnknownOrder;UnknownFamily;UnknownGenus"
+    assert restored_unknown_7 == (
+        "Bacteria;NA-Kingdom;UnknownPhylum;UnknownClass;UnknownOrder;UnknownFamily;UnknownGenus")
     assert restored_unknown_7.count(";") == 6
     assert len(restored_unknown_7.split(";")) == 7
 
@@ -546,7 +546,8 @@ def test_restore_kingdom_in_taxonomy_edge_cases():
         phylum_kingdom_map=phylum_k_map,
         target_levels=8,
     )
-    assert restored_unknown_8 == "Bacteria;;UnknownPhylum;UnknownClass;UnknownOrder;UnknownFamily;UnknownGenus;"
+    assert restored_unknown_8 == (
+        "Bacteria;NA-Kingdom;UnknownPhylum;UnknownClass;UnknownOrder;UnknownFamily;UnknownGenus;")
     assert restored_unknown_8.count(";") == 7
     assert len(restored_unknown_8.split(";")) == 8
 
@@ -567,8 +568,8 @@ def test_restore_kingdom_in_taxonomy_edge_cases():
     assert restored_short_7.count(";") == 6
     assert len(restored_short_7.split(";")) == 7
 
-    # NA-taxonomies: sequence with known kingdom in seq_k_map
-    na_tax = "NA-Kingdom;NA-Phylum;NA-Class;NA-Order;NA-Family;NA-Genus;NA-Species"
+    # NA-taxonomies (TIClust 2.x unknown Domain): sequence with known kingdom in seq_k_map
+    na_tax = "NA-Domain;NA-Phylum;NA-Class;NA-Order;NA-Family;NA-Genus;NA-Species"
     restored_na_known = restore_kingdom_in_taxonomy(
         na_tax,
         seq_id="Zotu1",
@@ -740,7 +741,8 @@ def test_write_taxonomy_levels_readme(tmp_path):
     assert "PICRUSt2" in text
 
 
-def test_tic_pipeline_full_taxonomy_table_when_no_non_bacteria(tmp_path):
+def test_tic_pipeline_full_taxonomy_table_when_no_non_bacteria(tmp_path, monkeypatch):
+    monkeypatch.setattr(analysis, "create_krona", lambda *args, **kwargs: None)
     tic_dir = tmp_path / "TIC_Pipeline"
     tic_dir.mkdir(parents=True, exist_ok=True)
 
@@ -800,7 +802,8 @@ def test_tic_pipeline_full_taxonomy_table_when_no_non_bacteria(tmp_path):
     assert not (picrust_dir / "TIC_Pipeline__ZOTU-Table-All-FullTaxonomy-For-PICRUSt2.tab").exists()
 
 
-def test_tic_pipeline_full_taxonomy_table_when_non_bacteria_present(tmp_path):
+def test_tic_pipeline_full_taxonomy_table_when_non_bacteria_present(tmp_path, monkeypatch):
+    monkeypatch.setattr(analysis, "create_krona", lambda *args, **kwargs: None)
     tic_dir = tmp_path / "TIC_Pipeline"
     tic_dir.mkdir(parents=True, exist_ok=True)
 
@@ -882,3 +885,224 @@ def test_tic_pipeline_full_taxonomy_table_when_non_bacteria_present(tmp_path):
     assert (picrust_dir / "TIC_Pipeline__ZOTU-Table-OnlyBacteria-FullTaxonomy-For-PICRUSt2.tab").is_file()
     assert (picrust_dir / "TIC_Pipeline__ZOTU-Table-All-FullTaxonomy-For-PICRUSt2.tab").is_file()
 
+
+# --- One SILVA >= 144 decision, the Kingdom lookup and NA-Kingdom (PLAN.md 8.3, steps 2, 4) ---
+import logging  # noqa: E402
+
+import pytest  # noqa: E402
+from ticlust.ticlust import TaxedFastaFile, Taxonomy8  # noqa: E402
+
+from tactic_pipeline.analysis import analysis_helper as ah  # noqa: E402
+from tactic_pipeline.analysis.analysis_helper import (  # noqa: E402
+    write_kingdom_enriched_fasta,
+    write_kingdom_enriched_table,
+)
+from tactic_pipeline.test.conftest import (  # noqa: E402
+    FIXTURE_DIR, SINA_HEADER, fixture_cases, fixture_fasta, fixture_rows, sina_row,
+)
+
+NO_VERSION = "/tmp/custom_db"
+SILVA144_CSV = str(FIXTURE_DIR / "silva144" / "sina.csv")
+SILVA138_CSV = str(FIXTURE_DIR / "silva138like" / "sina.csv")
+
+
+def write_sina_csv(path, rows):
+    path.write_text(
+        "\n".join([SINA_HEADER] + [sina_row(n, t) for n, t in rows]) + "\n", encoding="utf-8")
+    return str(path)
+
+
+@pytest.mark.parametrize("taxonomy", [
+    "Bacteria;Bacillati;Bacillota;", "Bacteria;Pseudomonadati--other;Bacteroidota;",
+    "Archaea;Methanobacteriati;Methanobacteriota;",
+    "Bacteria;Bacillati;Bacillota;Clostridia;Lachnospirales;Lachnospiraceae;Blautia;Blautia obeum;",
+])
+def test_ati_kingdom_means_silva_144(taxonomy):
+    assert is_silva_144_or_newer(NO_VERSION, [taxonomy]) is True
+
+
+def test_long_eukaryotic_lineage_is_not_silva_144():
+    # ★ today: any taxonomy of 7 or more ranks counts as SILVA 144
+    rows = ["Bacteria;Bacillota;Bacilli;Lactobacillales;Streptococcaceae;Streptococcus;",
+            "Eukaryota;Amorphea;Obazoa;Opisthokonta;Holozoa;Choanozoa;Metazoa;Animalia;"]
+    assert is_silva_144_or_newer(NO_VERSION, rows) is False
+
+
+def test_every_row_is_read():
+    rows = ["Bacteria;Bacillota;Bacilli;Lactobacillales;Streptococcaceae;Streptococcus;"] * 4999
+    assert is_silva_144_or_newer(NO_VERSION, rows + ["Bacteria;Bacillati;Bacillota;"]) is True
+
+
+def test_silva_144_without_an_ati_kingdom_is_not_recognised():
+    # Documented limit: only 'Incertae Sedis' Kingdoms, Domain-only and unclassified rows
+    rows = ["Bacteria;Incertae Sedis;Candidatus Hydrogenedentota;", "Bacteria;", "Unclassified;"]
+    assert is_silva_144_or_newer(NO_VERSION, rows) is False
+
+
+@pytest.mark.parametrize("csv_path, expected", [(SILVA144_CSV, True), (SILVA138_CSV, False)])
+def test_fixture_decision(csv_path, expected):
+    # ★ silva138like today: SILVA 144 (its eukaryotic lineage has 13 ranks)
+    assert is_silva_144_or_newer(NO_VERSION, ah.read_sina_taxonomies(csv_path).values()) is expected
+    assert ah.kingdom_lookup_for_run(csv_path, "", NO_VERSION)[0] is expected
+
+
+def test_silva_138_gives_no_kingdom_maps():
+    # ★ today the lookup takes rank 2 (the phylum) as Kingdom
+    assert ah.kingdom_lookup_for_run(SILVA138_CSV, SILVA138_CSV, NO_VERSION) == (False, {}, {}, {})
+
+
+def test_db_path_with_a_version_decides():
+    assert ah.kingdom_lookup_for_run(SILVA144_CSV, "", "/databases/SILVA/138.2")[0] is False
+    assert ah.kingdom_lookup_for_run(SILVA138_CSV, "", "/databases/SILVA/144")[0] is True
+
+
+def test_zotu_and_otu_csvs_disagree(caplog):
+    with caplog.at_level(logging.WARNING):
+        assert ah.kingdom_lookup_for_run(SILVA144_CSV, SILVA138_CSV, NO_VERSION)[0] is True
+    assert "disagree" in caplog.text
+    assert ah.kingdom_lookup_for_run(SILVA138_CSV, SILVA144_CSV, NO_VERSION)[0] is False
+    assert ah.kingdom_lookup_for_run("", SILVA144_CSV, NO_VERSION)[0] is True  # only the OTU CSV
+    assert ah.kingdom_lookup_for_run("", "", NO_VERSION) == (False, {}, {}, {})
+
+
+def test_ambiguous_phylum_is_left_out_of_the_phylum_map():
+    # ★ today the last row wins: SILVA 144's phylum 'Incertae Sedis' has four bacterial Kingdoms
+    seq_map, phylum_map = build_kingdom_lookup_from_sina_csv(SILVA144_CSV)
+    assert ("Bacteria", "Incertae Sedis") not in phylum_map
+    for kingdom, names in fixture_cases()["IS-phylum"].items():
+        assert [seq_map[n] for n in names] == [kingdom] * len(names)
+
+
+def test_kingdom_lookup_on_the_fixture():
+    seq_map, phylum_map = build_kingdom_lookup_from_sina_csv(SILVA144_CSV)
+    kingdoms_seen = {}
+    expected_ids = {}
+    for name, tax in fixture_rows("silva144").items():
+        ranks = tax.rstrip(";").split(";")
+        if len(ranks) > 1:
+            expected_ids[name] = ranks[1]
+            if len(ranks) > 2:
+                kingdoms_seen.setdefault((ranks[0], ranks[2]), set()).add(ranks[1])
+    assert seq_map == expected_ids
+    assert phylum_map == {pair: ks.pop() for pair, ks in kingdoms_seen.items() if len(ks) == 1}
+    assert phylum_map[("Bacteria", "Bacillota")] == "Bacillati"
+
+
+def test_kingdom_only_domain_only_and_unplaced_kingdom_rows(tmp_path):
+    csv_path = write_sina_csv(tmp_path / "a.csv", [
+        ("Zotu1", "Bacteria;Fusobacteriati;"), ("Zotu2", "Bacteria;"),
+        ("Zotu3",
+         "Bacteria;Incertae Sedis;Candidatus Hydrogenedentota;Candidatus Hydrogenedentia;"),
+    ])
+    assert build_kingdom_lookup_from_sina_csv(csv_path) == (
+        {"Zotu1": "Fusobacteriati", "Zotu3": "Incertae Sedis"},
+        {("Bacteria", "Candidatus Hydrogenedentota"): "Incertae Sedis"},
+    )
+
+
+def test_merged_phylum_maps_leave_out_disagreements(tmp_path):
+    # ★ today: the zOTU map's Kingdom silently wins
+    zotu_csv = write_sina_csv(tmp_path / "z.csv",
+                              [("Zotu1", "Bacteria;Bacillati;Bacillota;Bacilli;")])
+    otu_csv = write_sina_csv(tmp_path / "o.csv",
+                             [("OTU1", "Bacteria;Pseudomonadati;Bacillota;"),
+                              ("OTU2", "Bacteria;Pseudomonadati;Pseudomonadota;")])
+    silva_144, zotu_map, otu_map, phyla = ah.kingdom_lookup_for_run(zotu_csv, otu_csv, NO_VERSION)
+    assert silva_144 is True
+    assert zotu_map == {"Zotu1": "Bacillati"}
+    assert otu_map == {"OTU1": "Pseudomonadati", "OTU2": "Pseudomonadati"}
+    assert phyla == {("Bacteria", "Pseudomonadota"): "Pseudomonadati"}
+
+
+RESTORE_SEQ_MAP = {"Zotu1": "Bacillati", "Zotu6": "Fusobacteriati", "Zotu12": "Incertae Sedis",
+                   "SOTU7": "Pseudomonadati"}
+RESTORE_PHYLUM_MAP = {("Bacteria", "Bacillota"): "Bacillati"}
+
+
+@pytest.mark.parametrize("tax, seq_id, expected", [
+    ("Bacteria;Bacillota;Clostridia;Lachnospirales;Lachnospiraceae;Blautia;", "Zotu1",
+     "Bacteria;Bacillati;Bacillota;Clostridia;Lachnospirales;Lachnospiraceae;Blautia;"),
+    ("Bacteria;Bacillota;Bacilli;;;;", "Zotu2", "Bacteria;Bacillati;Bacillota;Bacilli;;;;"),
+    # 3 ★ phylum 'Incertae Sedis', left out of the phylum map as ambiguous
+    ("Bacteria;" + "Incertae Sedis;" * 5, "Zotu3", "Bacteria;NA-Kingdom;" + "Incertae Sedis;" * 5),
+    # 4 ★ real names, no Kingdom found (today: an empty rank inside the lineage)
+    ("Bacteria;Pseudomonadota;Gammaproteobacteria;;;;", "Zotu4",
+     "Bacteria;NA-Kingdom;Pseudomonadota;Gammaproteobacteria;;;;"),
+    ("Bacteria;;;;;;", "Zotu5", "Bacteria;;;;;;;"),
+    ("Bacteria;;;;;;", "Zotu6", "Bacteria;Fusobacteriati;;;;;;"),
+    ("Unclassified;;;;;;", "Zotu7", "Unclassified;;;;;;;"),
+    ("", "Zotu8", ";;;;;;;"),
+    ("Bacteria;NA-Phylum;NA-Class;NA-Order;FOTU3;GOTU5;SOTU7", "SOTU7",
+     "Bacteria;Pseudomonadati;NA-Phylum;NA-Class;NA-Order;FOTU3;GOTU5;SOTU7"),
+    ("Bacteria;NA-Phylum;NA-Class;NA-Order;FOTU3;GOTU5;SOTU8", "SOTU8",
+     "Bacteria;NA-Kingdom;NA-Phylum;NA-Class;NA-Order;FOTU3;GOTU5;SOTU8"),
+    ("NA-Domain;NA-Phylum;NA-Class;NA-Order;NA-Family;NA-Genus;NA-Species", "Zotu9",
+     "NA-Domain;NA-Kingdom;NA-Phylum;NA-Class;NA-Order;NA-Family;NA-Genus;NA-Species"),
+    ("Bacteria;Candidatus Hydrogenedentota;Candidatus Hydrogenedentia;;;;", "Zotu12",
+     "Bacteria;Incertae Sedis;Candidatus Hydrogenedentota;Candidatus Hydrogenedentia;;;;"),
+    ("tax= Bacteria ; Bacillota ;Bacilli;Lactobacillales;Streptococcaceae;Streptococcus;S1;extra;",
+     "Zotu13",
+     "tax=Bacteria;Bacillati;Bacillota;Bacilli;Lactobacillales;Streptococcaceae;Streptococcus;S1"),
+])
+def test_restore_kingdom_cases(tax, seq_id, expected):
+    assert restore_kingdom_in_taxonomy(
+        tax, seq_id, RESTORE_SEQ_MAP, RESTORE_PHYLUM_MAP, 8) == expected
+
+
+@pytest.mark.parametrize("version", ["silva144", "silva138like"])
+def test_restored_fixture_rows_have_8_ranks_and_no_gaps(version):
+    # ★ silva138like today: 'Bacteria;;Pseudomonadota;...' (the maps are empty, as for any
+    # SILVA 138 run)
+    csv_path = str(FIXTURE_DIR / version / "sina.csv")
+    silva_144, seq_map, _, phylum_map = ah.kingdom_lookup_for_run(csv_path, "", NO_VERSION)
+    for name, raw in fixture_rows(version).items():
+        ranks = restore_kingdom_in_taxonomy(
+            parse_sina_taxonomy(raw, silva_144)[0], name, seq_map, phylum_map, 8).split(";")
+        assert len(ranks) == 8, name
+        assert not any(not a and b for a, b in zip(ranks, ranks[1:])), (name, ranks)
+
+
+def test_kingdom_copies_change_only_the_taxonomy(tmp_path):
+    table = tmp_path / "t.tab"
+    table.write_text("#OTU ID\tS1\tS10\tTaxonomy\n# note\n"
+                     "Zotu1\t100.0\t0\tBacteria;Bacillota;Bacilli;;;;\n"
+                     "Zotu2\t3\t1\t;;;;;;\n", encoding="utf-8")
+    write_kingdom_enriched_table(
+        str(table), str(tmp_path / "t8.tab"), {"Zotu1": "Bacillati"}, {}, 8)
+    assert (tmp_path / "t8.tab").read_text(encoding="utf-8") == (
+        "#OTU ID\tS1\tS10\tTaxonomy\n# note\n"
+        "Zotu1\t100.0\t0\tBacteria;Bacillati;Bacillota;Bacilli;;;;\n"
+        "Zotu2\t3\t1\t;;;;;;;\n")
+    fasta = tmp_path / "s.fasta"
+    fasta.write_text(">Zotu1 tax=Bacteria;Bacillota;Bacilli;;;;\nACGT\nGGCC\n"
+                     ">Zotu2;size=12;tax=Bacteria;Bacillota;;;;;\nAAAA\n>Zotu3 other=1\nCCCC\n",
+                     encoding="utf-8")
+    write_kingdom_enriched_fasta(str(fasta), str(tmp_path / "s8.fasta"), {"Zotu1": "Bacillati"},
+                                 {("Bacteria", "Bacillota"): "Bacillati"}, 8)
+    assert (tmp_path / "s8.fasta").read_text(encoding="utf-8") == (
+        ">Zotu1 tax=Bacteria;Bacillati;Bacillota;Bacilli;;;;\nACGT\nGGCC\n"
+        ">Zotu2;size=12;tax=Bacteria;Bacillati;Bacillota;;;;;\nAAAA\n>Zotu3 other=1\nCCCC\n")
+
+
+def test_8_rank_tic_input_as_ticlust_reads_it(tmp_path):
+    rows = fixture_rows("silva144")
+    seven = tmp_path / "ZOTUs-Seqs.fasta"
+    seven.write_text("".join(f">{n} tax={parse_sina_taxonomy(rows[n], True)[0]}\n{s}\n"
+                             for n, s in fixture_fasta().items()), encoding="utf-8")
+    _, zotu_map, _, phyla = ah.kingdom_lookup_for_run(SILVA144_CSV, "", NO_VERSION)
+    write_kingdom_enriched_fasta(str(seven), str(tmp_path / "eight.fasta"), zotu_map, phyla, 8)
+    eight_lines = (tmp_path / "eight.fasta").read_text(encoding="utf-8").splitlines()
+    for line7, line8 in zip(seven.read_text(encoding="utf-8").splitlines(), eight_lines):
+        if line7.startswith(">"):  # nothing but the inserted Kingdom differs
+            ranks8 = line8.split("tax=")[1].split(";")
+            assert ranks8[:1] + ranks8[2:] == line7.split("tax=")[1].split(";")
+        else:
+            assert line7 == line8
+    for seq in TaxedFastaFile(tmp_path / "eight.fasta", Taxonomy8).get_sequences():
+        name = seq.header.seq_id.id_str
+        sina = rows[name].rstrip(";").split(";")
+        if sina[0] in ("Bacteria", "Archaea"):
+            # TIClust reads the Kingdom from rank 2; an 'Incertae Sedis' with nothing known after
+            # it (and an empty one) is an unknown Kingdom to TIClust, as at any rank
+            known = len(sina) > 1 and Taxonomy8.is_valid_rank(sina[:7], 1)
+            assert seq.header.taxonomy.kingdom == (sina[1] if known else "NA-Kingdom"), name

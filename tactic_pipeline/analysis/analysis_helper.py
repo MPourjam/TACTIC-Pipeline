@@ -21,6 +21,7 @@ _INTERMEDIATE_FILE_PREFIXES = ("test_", "shortened_algn_", "filtered_by_abundanc
 # Output explanations are written as <stem>.html, or as <stem>.txt if the HTML page cannot be created
 EXPLANATION_FILE_STEM = "Output files explanation"
 README_LOG = logging.getLogger("run_tactic.analysis.readme")
+TAX_LOG = logging.getLogger("run_tactic.analysis.taxonomy")
 _FASTA_SEQ_ID_RE = re.compile(r"^>(?P<seq_id>[^\s;]+)", re.IGNORECASE)
 _FASTA_TAX_RE = re.compile(
     r"(?P<prefix>^(?:>[^\n]*?[\s;])tax=)(?P<tax>.*?)(?=(?:\s+[a-zA-Z_][a-zA-Z0-9_]*=)|$)",
@@ -89,7 +90,9 @@ def is_silva_144_or_newer(
     Return True if the SILVA database in use is version >= 144 (which includes a
     Kingdom rank ending in '-ati' between Domain and Phylum, and a source
     identifier at the 8th level). Falls back to inspecting sample SINA taxonomy
-    strings when the version cannot be inferred from the path.
+    strings when the version cannot be inferred from the path: SILVA >= 144 if any
+    of them has an '-ati' Kingdom (the length of a lineage says nothing; SILVA's
+    eukaryotic lineages have up to 19 ranks).
     """
     ver = detect_silva_version(dbs_loc)
     if ver is not None:
@@ -102,10 +105,37 @@ def is_silva_144_or_newer(
             ranks = [r.strip() for r in str(raw_tax).strip().rstrip(";").split(";") if r.strip()]
             if len(ranks) >= 2 and _KINGDOM_ATI_RE.match(ranks[1]):
                 return True
-            if len(ranks) >= 7:
-                return True
 
     return False
+
+
+def read_sina_taxonomies(sina_csv_path: Union[str, Path]) -> Dict[str, str]:
+    """
+    Read SINA's CSV output (`--meta-fmt csv --lca-fields tax_slv`) as
+    `{sequence name: lca_tax_slv}`. The column is found by its header name and quoted
+    fields may contain commas. Blank and '#' rows are skipped; a row shorter than the
+    header counts as a missing sequence. Raises ValueError, naming the file, if the
+    column is missing or a sequence name occurs twice.
+    """
+    taxonomies: Dict[str, str] = {}
+    with open(sina_csv_path, "r", encoding="utf-8", newline="") as csv_fio:
+        rows = (
+            row for row in csv.reader(csv_fio)
+            if any(cell.strip() for cell in row) and not row[0].lstrip().startswith("#")
+        )
+        header = [col.strip() for col in next(rows, [])]
+        if "lca_tax_slv" not in header:
+            raise ValueError(
+                f"{sina_csv_path}: no 'lca_tax_slv' column (SINA run without --lca-fields?)")
+        tax_idx = header.index("lca_tax_slv")
+        for row in rows:
+            name = row[0].strip()
+            if len(row) <= tax_idx or not name:
+                continue
+            if name in taxonomies:
+                raise ValueError(f"{sina_csv_path}: sequence {name} occurs twice")
+            taxonomies[name] = row[tax_idx].strip()
+    return taxonomies
 
 
 def format_taxonomy_levels(levels: Sequence[str], num_levels: int) -> str:
@@ -167,41 +197,111 @@ def build_kingdom_lookup_from_sina_csv(
     Parse a SINA CSV output file (`test_ZOTUs-Seqs.csv`, `test_OTUs-Seqs.csv`,
     or `aligned_<id>.csv`) and build:
     1. `seq_kingdom_map`: `{seq_id: kingdom}`
-    2. `phylum_kingdom_map`: `{(domain, phylum): kingdom}`
+    2. `phylum_kingdom_map`: `{(domain, phylum): kingdom}`, without pairs seen with
+       more than one Kingdom (see merge_phylum_kingdom_maps)
+    Rank 2 is taken as the Kingdom: call it only for SILVA >= 144 output.
     """
     seq_kingdom_map: Dict[str, str] = {}
-    phylum_kingdom_map: Dict[Tuple[str, str], str] = {}
     csv_path = Path(PurePath(sina_csv_path))
     if not csv_path.is_file():
-        return seq_kingdom_map, phylum_kingdom_map
+        return seq_kingdom_map, {}
 
-    with open(csv_path, "r", encoding="utf-8") as csv_fio:
-        reader = csv.reader(csv_fio)
-        header_skipped = False
-        for tokens in reader:
-            if not tokens or not any(t.strip() for t in tokens):
-                continue
-            first_val = tokens[0].strip()
-            if first_val.startswith("#"):
-                continue
-            if not header_skipped:
-                header_skipped = True
-                continue
-            if len(tokens) <= 6:
-                continue
-            seq_id = first_val
-            raw_tax = tokens[6].strip().rstrip(";").strip()
-            if not raw_tax:
-                continue
-            ranks = [r.strip() for r in raw_tax.split(";")][:7]
-            if len(ranks) >= 2 and ranks[1]:
-                domain = ranks[0]
-                kingdom = ranks[1]
-                seq_kingdom_map[seq_id] = kingdom
-                if len(ranks) >= 3 and ranks[2]:
-                    phylum_kingdom_map[(domain, ranks[2])] = kingdom
+    row_phyla = []
+    for seq_id, raw_tax in read_sina_taxonomies(csv_path).items():
+        ranks = [r.strip() for r in raw_tax.rstrip(";").split(";")][:7]
+        if len(ranks) >= 2 and ranks[1]:
+            seq_kingdom_map[seq_id] = ranks[1]
+            if len(ranks) >= 3 and ranks[2]:
+                row_phyla.append({(ranks[0], ranks[2]): ranks[1]})
 
-    return seq_kingdom_map, phylum_kingdom_map
+    return seq_kingdom_map, merge_phylum_kingdom_maps(*row_phyla)
+
+
+def merge_phylum_kingdom_maps(
+    *phylum_kingdom_maps: Dict[Tuple[str, str], str],
+) -> Dict[Tuple[str, str], str]:
+    """
+    Merge `{(domain, phylum): kingdom}` maps, leaving out every pair seen with more than
+    one Kingdom: in SILVA 144 the phylum 'Incertae Sedis' belongs to four bacterial
+    Kingdoms, so it cannot tell a sequence's Kingdom.
+    """
+    kingdoms: Dict[Tuple[str, str], set] = {}
+    for phylum_map in phylum_kingdom_maps:
+        for pair, kingdom in phylum_map.items():
+            kingdoms.setdefault(pair, set()).add(kingdom)
+    return {pair: next(iter(found)) for pair, found in kingdoms.items() if len(found) == 1}
+
+
+def kingdom_lookup_for_run(
+    zotu_sina_csv: str,
+    otu_sina_csv: str,
+    db_loc: str = "",
+) -> Tuple[bool, Dict[str, str], Dict[str, str], Dict[Tuple[str, str], str]]:
+    """
+    The one SILVA >= 144 decision of an analysis and its Kingdom lookup, from SINA's
+    CSVs of the ZOTU and OTU pipelines (either may be missing). The decision is the
+    rule write_taxed_fasta uses to remove the Kingdom: the DB path if it names a
+    version, otherwise the CSV. If the two CSVs disagree, the zOTU answer is used.
+    Returns `(silva_144, zotu_kingdom_map, otu_kingdom_map, phylum_kingdom_map)`;
+    the maps are empty unless `silva_144`.
+    """
+    answers = [
+        is_silva_144_or_newer(db_loc, read_sina_taxonomies(csv_path).values())
+        for csv_path in (zotu_sina_csv, otu_sina_csv)
+        if csv_path and Path(csv_path).is_file()
+    ]
+    if len(set(answers)) > 1:
+        TAX_LOG.warning(
+            "SINA's ZOTU and OTU results disagree on whether the database is SILVA >= 144; "
+            "using the ZOTU answer (%s)", answers[0]
+        )
+    if not answers or not answers[0]:
+        return False, {}, {}, {}
+    zotu_kingdom_map, zotu_phyla = build_kingdom_lookup_from_sina_csv(zotu_sina_csv)
+    otu_kingdom_map, otu_phyla = build_kingdom_lookup_from_sina_csv(otu_sina_csv)
+    return True, zotu_kingdom_map, otu_kingdom_map, merge_phylum_kingdom_maps(zotu_phyla, otu_phyla)
+
+
+def write_taxed_fasta(fasta_path: str, sina_csv_path: str, db_loc: str = "") -> bool:
+    """
+    Rewrite `fasta_path` in place as `>name tax=<7 ranks>` records, in the FASTA's own
+    order, with the taxonomy SINA wrote to `sina_csv_path` (Kingdom and 8th entry
+    removed for SILVA >= 144, see parse_sina_taxonomy). A sequence SINA left out keeps
+    its record with an empty taxonomy, so the FASTA and the table keep the same
+    sequences; both that and CSV rows without a sequence are logged.
+    Returns the SILVA >= 144 decision used.
+    """
+    taxonomies = read_sina_taxonomies(sina_csv_path)
+    silva_144 = is_silva_144_or_newer(db_loc, taxonomies.values())
+    records: List[List[str]] = []  # [name, sequence lines...]
+    with open(fasta_path, "r", encoding="utf-8") as fasta_fio:
+        for line in fasta_fio:
+            line = line.strip()
+            if line.startswith(">"):
+                records.append([(line[1:].split() or [""])[0]])
+            elif line and records:
+                records[-1].append(line)
+    names = [record[0] for record in records]
+    missing = [name for name in names if name not in taxonomies]
+    if missing:
+        TAX_LOG.warning(
+            "%s: SINA gave no taxonomy for %d sequence(s); kept with an empty taxonomy: %s",
+            sina_csv_path, len(missing), ", ".join(missing)
+        )
+    extra = sorted(set(taxonomies) - set(names))
+    if extra:
+        TAX_LOG.warning(
+            "%s: %d row(s) name no sequence of %s and are ignored: %s",
+            sina_csv_path, len(extra), fasta_path, ", ".join(extra)
+        )
+    taxed_path = Path(f"{fasta_path}.taxed")
+    with open(taxed_path, "w", encoding="utf-8") as out_fio:
+        for name, *seq_lines in records:
+            classic_tax, _, _ = parse_sina_taxonomy(
+                taxonomies.get(name, ""), is_v144_plus=silva_144)
+            out_fio.write(f">{name} tax={classic_tax}\n{''.join(seq_lines)}\n")
+    os.replace(taxed_path, fasta_path)
+    return silva_144
 
 
 def build_cluster_id_kingdom_map(
@@ -211,13 +311,15 @@ def build_cluster_id_kingdom_map(
     """
     Build a mapping from cluster ID (`OTU<N>` in TAC or `SOTU<N>` in TIC) to its
     Kingdom using the cluster-to-ZOTU map file (`Map-ZOTUs-OTUs-TAC.tab` or
-    `Map-SOTU-ZOTU.tab`) and `zotu_kingdom_map`.
+    `Map-SOTU-ZOTU.tab`) and `zotu_kingdom_map`. A cluster gets the Kingdom of its first
+    listed zOTU (TAC's centroid, TIC's main zOTU), whose taxonomy the cluster's row shows.
     """
     cluster_kingdom_map: Dict[str, str] = dict(zotu_kingdom_map)
     map_path = Path(PurePath(cluster_map_file))
     if not map_path.is_file():
         return cluster_kingdom_map
 
+    seen_clusters = set()
     with open(map_path, "r", encoding="utf-8") as map_fio:
         for raw_line in map_fio:
             line = raw_line.strip()
@@ -233,7 +335,10 @@ def build_cluster_id_kingdom_map(
                 zotu_id, cluster_id = first, second
             else:
                 cluster_id, zotu_id = first, second
-            if cluster_id not in cluster_kingdom_map and zotu_id in zotu_kingdom_map:
+            if cluster_id in seen_clusters:
+                continue
+            seen_clusters.add(cluster_id)
+            if zotu_id in zotu_kingdom_map:
                 cluster_kingdom_map[cluster_id] = zotu_kingdom_map[zotu_id]
 
     return cluster_kingdom_map
@@ -331,9 +436,11 @@ def restore_kingdom_in_taxonomy(
     """
     Re-insert the SILVA >= 144 Kingdom rank between Domain (index 0) and Phylum
     (index 1) of a classic 7-level taxonomy string
-    (`Domain;Phylum;Class;Order;Family;Genus;Species`),
-    formatting the output to `target_levels` (7 for ZOTU/OTU, 8 for TAC/TIC) with
-    levels separated by ';'.
+    (`Domain;Phylum;Class;Order;Family;Genus;Species`), formatted to `target_levels`
+    levels separated by ';'. The Kingdom comes from `seq_kingdom_map` by ID, else from
+    `phylum_kingdom_map` by (Domain, phylum); if neither has it and any rank after the
+    Domain is filled, it is 'NA-Kingdom' (an empty rank inside a lineage reads as a
+    broken lineage). Rows with nothing after the Domain stay empty there.
     """
     seq_kingdom_map = seq_kingdom_map or {}
     phylum_kingdom_map = phylum_kingdom_map or {}
@@ -348,22 +455,12 @@ def restore_kingdom_in_taxonomy(
         raw = raw[4:]
 
     classic_levels = ([lvl.strip().rstrip(";") for lvl in raw.split(";")] + [""] * 7)[:7]
-    uses_na_placeholders = any(lvl.startswith("NA-") for lvl in classic_levels)
-
-    clean_seq_id = str(seq_id or "").strip().lstrip(">")
-    if classic_levels[0] == "NA-Kingdom":
-        domain = "NA-Domain"
-        kingdom = seq_kingdom_map.get(clean_seq_id, "") or "NA-Kingdom"
-    else:
-        domain = classic_levels[0]
-        phylum = classic_levels[1]
-        kingdom = seq_kingdom_map.get(clean_seq_id, "")
-        if not kingdom and domain and phylum and not phylum.startswith("NA"):
-            kingdom = phylum_kingdom_map.get((domain, phylum), "")
-        if not kingdom and uses_na_placeholders:
-            if not domain:
-                domain = "NA-Domain"
-            kingdom = "NA-Kingdom"
+    domain, phylum = classic_levels[0], classic_levels[1]
+    kingdom = seq_kingdom_map.get(str(seq_id or "").strip().lstrip(">"), "")
+    if not kingdom and domain and phylum and not phylum.startswith("NA"):
+        kingdom = phylum_kingdom_map.get((domain, phylum), "")
+    if not kingdom and any(classic_levels[1:]):
+        kingdom = "NA-Kingdom"
 
     enriched_levels = [domain, kingdom] + classic_levels[1:7]
     return tax_prefix + format_taxonomy_levels(enriched_levels[:target_levels], target_levels)
@@ -454,6 +551,31 @@ def write_kingdom_enriched_fasta(
     with open(out_path, "w", encoding="utf-8") as out_fio:
         if out_lines:
             out_fio.write("\n".join(out_lines) + "\n")
+
+
+# TIClust's file (by the TICAnalysis attribute holding its path) -> TACTIC's name for it
+TIC_OUTPUT_NAMES = {
+    "non_bact_fasta_path": "Invalid-Tax-Seqs-TIC.fasta",
+    "sotu_fasta_path": "SOTUs-Seqs-TIC.fasta",
+    "sotu_table_path": "SOTUs-Table-TIC.tab",
+    "zotu_table_bact_file": "ZOTU-Table-OnlyBacteria-FullTaxonomy.tab",
+    "zotu_table_full_tax_file": "ZOTU-Table-All-FullTaxonomy.tab",
+}
+
+
+def finish_tic_outputs(tic_analysis) -> None:
+    """
+    Turn the files of a finished TICAnalysis (in its work folder) into TACTIC's TIC files:
+    fixed names (TIClust names the two full-taxonomy tables after its input table and
+    writes the 'All' table only when non-bacterial zOTUs exist), and no TIClust
+    '-8Levels' copies (TACTIC writes its own for every pipeline). Safe to run twice.
+    """
+    for attribute, tactic_name in TIC_OUTPUT_NAMES.items():
+        tic_file = Path(getattr(tic_analysis, attribute))
+        if tic_file.is_file():
+            tic_file.replace(tic_file.with_name(tactic_name))
+    for eight_level_file in sorted(Path(tic_analysis.tic_wd).glob("*-8Levels.*")):
+        eight_level_file.unlink()
 
 
 def _with_level_suffix(file_path: Path, target_levels: int) -> Path:
@@ -570,16 +692,21 @@ def write_taxonomy_levels_readme(output_dir: str) -> str:
         "To guarantee seamless compatibility with both traditional bioinformatics tools\n"
         "and updated taxonomy standards, TACTIC generates parallel sets of output files:\n\n"
         "1. Standard Outputs (e.g., SOTUs-Table-TIC.tab, OTUs-Table-TAC.tab,\n"
-        "   ZOTUs-Table-OnlyBacteria-FullTaxonomy.tab, OTUs-Table.tab):\n"
+        "   ZOTU-Table-OnlyBacteria-FullTaxonomy.tab, OTUs-Table.tab):\n"
         "   - Format: Domain;Phylum;Class;Order;Family;Genus;Species (7 levels, 6 ';')\n"
-        "   - Note: In pipelines without species-level taxonomy imputation (ZOTU, OTU, TAC),\n"
-        "     unassigned lower ranks such as Species remain empty between semicolons.\n"
+        "   - Note: In the ZOTU, OTU and TAC files, ranks SINA could not assign are empty\n"
+        "     and Species is always empty. TIC fills every rank: NA-Phylum etc. for unknown\n"
+        "     ranks, FOTU<n> and GOTU<n> for unknown families and genera, SOTU<n> as Species.\n"
         "   - Purpose: Direct compatibility with legacy tools, QIIME, PICRUSt2, and R\n"
         "     packages that strictly expect traditional 7-level taxonomies without Kingdom.\n\n"
-        "2. Enriched '*-8Levels.*' Output Files (generated across TIC, TAC, ZOTU, OTU, and -iz):\n"
+        "2. Enriched '*-8Levels.*' Output Files (in the ZOTU, OTU, TAC and TIC folders and,\n"
+        "   with -iz, in each sample's results):\n"
         "   - Format: Domain;Kingdom;Phylum;Class;Order;Family;Genus;Species (8 levels, 7 ';')\n"
-        "   - Includes the bacterial Kingdom rank between Domain and Phylum down to Species\n"
-        "     (with unassigned ranks left empty between semicolons).\n\n"
+        "   - The same files with SINA's Kingdom between Domain and Phylum; all other ranks\n"
+        "     are unchanged. NA-Kingdom means that a lower rank is known but no Kingdom was\n"
+        "     found; rows known only to Domain keep the Kingdom empty (TIC: NA-Kingdom).\n"
+        "   - TIC never puts ZOTUs of different Kingdoms into one cluster: each SOTU has\n"
+        "     exactly one Kingdom.\n\n"
         "Which file should I use?\n"
         "------------------------\n"
         "• Use Standard files if your downstream scripts (e.g. PICRUSt2, legacy phyloseq\n"
@@ -614,13 +741,21 @@ def get_pipeline_readme_content(pipeline_type: str) -> str:
             "Below is an explanation of each output file in this folder and how to use it.\n"
             "Files tagged [Downstream analysis] are the results to use in your analysis;\n"
             "files tagged [Complementary] help you check, trace or explore them.\n\n\n"
+            "Taxonomy in these files\n"
+            "-----------------------\n"
+            "The taxonomy is SINA's classification against the SILVA database, as SINA wrote\n"
+            "it: Domain, Phylum, Class, Order, Family and Genus. The Species place is always\n"
+            "empty. Ranks SINA could not assign are empty, and names such as 'uncultured' or\n"
+            "'Incertae Sedis' (unplaced) are kept as SINA wrote them. With SILVA >= 144 the\n"
+            "Kingdom is only in the *-8Levels files. The TIC pipeline completes this taxonomy\n"
+            "(see the TIC_Pipeline folder).\n\n\n"
             "1. Primary Abundance Tables\n"
             "---------------------------\n"
             "• OTUs-Table.tab [Downstream analysis]\n"
             "  - What it is: A tab-separated text table containing the count (abundance) of\n"
             "    each 97% OTU across all your samples. Rows represent OTU clusters, columns\n"
             "    represent your sample IDs, and the final column shows the assigned\n"
-            "    taxonomy (Domain down to Species).\n"
+            "    taxonomy (Domain to Genus, see 'Taxonomy in these files').\n"
             "  - What it is used for: This is the main data table for your downstream\n"
             "    analysis. You can open it in Microsoft Excel, Google Sheets, R (using\n"
             "    packages like phyloseq, vegan, or DESeq2), Python, or statistical software\n"
@@ -648,7 +783,23 @@ def get_pipeline_readme_content(pipeline_type: str) -> str:
             "    contains the OTU identifier and its assigned taxonomy.\n"
             "  - What it is used for: Inspecting the actual DNA sequences of your OTUs. Use\n"
             "    this file for sequence alignments, BLAST searches against NCBI, designing\n"
-            "    targeted PCR primers, or constructing custom phylogenetic trees.\n\n\n"
+            "    targeted PCR primers, or constructing custom phylogenetic trees.\n\n"
+            "• otus1.fa [Complementary]\n"
+            "  - What it is: The direct output of 97% clustering (USEARCH cluster_otus):\n"
+            "    every OTU centroid, before the non-bacterial and abundance filters. The\n"
+            "    headers contain no taxonomy.\n"
+            "  - What it is used for: Checking what the filters removed. Do not use it for\n"
+            "    analysis: its OTUs do not match the rows of OTUs-Table.tab.\n\n"
+            "• z2o.tab [Complementary]\n"
+            "  - What it is: USEARCH's record of how each unique sequence was handled in 97%\n"
+            "    clustering: made a new OTU, joined an existing OTU, or removed as a chimera.\n"
+            "  - What it is used for: Tracing why a sequence is or is not in an OTU.\n\n"
+            "• other.non16rRNA.fa [Complementary]\n"
+            "  - What it is: The OTUs that the non-bacterial filter (SortMeRNA) removed\n"
+            "    because they did not match its 16S rRNA references. Empty or absent when\n"
+            "    the filter was skipped (-snbf).\n"
+            "  - What it is used for: Checking what the filter removed. These OTUs are not in\n"
+            "    OTUs-Table.tab.\n\n\n"
             "3. Phylogenetic Trees\n"
             "---------------------\n"
             "• OTUs-Tree-nj.tre [Downstream analysis]\n"
@@ -667,12 +818,12 @@ def get_pipeline_readme_content(pipeline_type: str) -> str:
             "  - What it is used for: Exploring the bacterial composition of your samples\n"
             "    visually without any coding. Simply double-click the file to open it in\n"
             "    Chrome, Firefox, Safari, or Edge. You can click on the colored concentric\n"
-            "    rings to zoom in and out through Domain, Phylum, Class, Order, Family,\n"
-            "    Genus, and Species.\n\n\n"
+            "    rings to zoom in and out through Domain, Phylum, Class, Order, Family\n"
+            "    and Genus.\n\n\n"
             "5. SILVA 144+ Dual Outputs (*-8Levels.*)\n"
             "----------------------------------------\n"
-            "(Generated when a reference database with bacterial kingdoms is used,\n"
-            "e.g. SILVA >= 144)\n\n"
+            "(Only with SILVA >= 144, whose taxonomy has a Kingdom rank between Domain and\n"
+            "Phylum.)\n\n"
             "• OTUs-Table-8Levels.tab [Downstream analysis]\n"
             "• OTUs-Seqs-8Levels.fasta [Downstream analysis]\n"
             "• OTUs-Krona-8Levels.html [Complementary]\n"
@@ -681,6 +832,8 @@ def get_pipeline_readme_content(pipeline_type: str) -> str:
             "  - What they are: The exact same OTU results as above, but with 8 taxonomic\n"
             "    ranks that explicitly include the bacterial Kingdom rank (e.g., Bacillati,\n"
             "    Pseudomonadati, Fusobacteriati) between Domain and Phylum.\n"
+            "    The Kingdom comes from SINA. It stays empty when SINA assigned nothing below\n"
+            "    Domain, and reads NA-Kingdom if a lower rank is known but no Kingdom was found.\n"
             "  - What they are used for: Use the *-8Levels files if you need the latest SILVA\n"
             "    144+ kingdom classification (e.g., for Namco, Rhea, or Krona). Use the\n"
             "    standard (7-level) files above if your downstream software (like PICRUSt2\n"
@@ -704,13 +857,21 @@ def get_pipeline_readme_content(pipeline_type: str) -> str:
             "Below is an explanation of each output file in this folder and how to use it.\n"
             "Files tagged [Downstream analysis] are the results to use in your analysis;\n"
             "files tagged [Complementary] help you check, trace or explore them.\n\n\n"
+            "Taxonomy in these files\n"
+            "-----------------------\n"
+            "The taxonomy is SINA's classification against the SILVA database, as SINA wrote\n"
+            "it: Domain, Phylum, Class, Order, Family and Genus. The Species place is always\n"
+            "empty. Ranks SINA could not assign are empty, and names such as 'uncultured' or\n"
+            "'Incertae Sedis' (unplaced) are kept as SINA wrote them. With SILVA >= 144 the\n"
+            "Kingdom is only in the *-8Levels files. The TIC pipeline completes this taxonomy\n"
+            "(see the TIC_Pipeline folder).\n\n\n"
             "1. Primary Abundance Tables\n"
             "---------------------------\n"
             "• ZOTUs-Table.tab [Downstream analysis]\n"
             "  - What it is: A tab-separated text table showing the exact number of times\n"
             "    each ZOTU sequence was observed in each sample. Rows represent unique\n"
             "    ZOTUs (ASVs), columns represent your samples, and the final column provides\n"
-            "    the assigned taxonomic classification (Domain down to Species).\n"
+            "    the assigned taxonomy (Domain to Genus, see 'Taxonomy in these files').\n"
             "  - What it is used for: This is your high-resolution abundance table. Open it\n"
             "    in Microsoft Excel, R, Python, or statistical software to analyze community\n"
             "    structure, detect strain-level differences between groups, and perform\n"
@@ -744,7 +905,13 @@ def get_pipeline_readme_content(pipeline_type: str) -> str:
             "    were applied. The headers contain no taxonomy.\n"
             "  - What it is used for: Checking what the filters removed, by comparing it with\n"
             "    ZOTUs-Seqs.fasta. Do not use it for analysis: its ZOTUs do not match the rows\n"
-            "    of ZOTUs-Table.tab. Use ZOTUs-Seqs.fasta instead.\n\n\n"
+            "    of ZOTUs-Table.tab. Use ZOTUs-Seqs.fasta instead.\n\n"
+            "• other.non16rRNA.fasta [Complementary]\n"
+            "  - What it is: The ZOTUs that the non-bacterial filter (SortMeRNA) removed\n"
+            "    because they did not match its 16S rRNA references. Empty or absent when\n"
+            "    the filter was skipped (-snbf).\n"
+            "  - What it is used for: Checking what the filter removed (e.g. host, chloroplast\n"
+            "    or other non-16S sequences). These ZOTUs are not in ZOTUs-Table.tab.\n\n\n"
             "3. Phylogenetic Trees\n"
             "---------------------\n"
             "• ZOTUs-Tree-nj.tre [Downstream analysis]\n"
@@ -761,11 +928,11 @@ def get_pipeline_readme_content(pipeline_type: str) -> str:
             "  - What it is used for: Visually browsing the taxonomic composition of your\n"
             "    ZOTUs. Double-click the file to open it in Chrome, Firefox, Safari, or Edge.\n"
             "    Click through the concentric rings to easily explore proportions from\n"
-            "    Domain down to Species.\n\n\n"
+            "    Domain down to Genus.\n\n\n"
             "5. SILVA 144+ Dual Outputs (*-8Levels.*)\n"
             "----------------------------------------\n"
-            "(Generated when a reference database with bacterial kingdoms is used,\n"
-            "e.g. SILVA >= 144)\n\n"
+            "(Only with SILVA >= 144, whose taxonomy has a Kingdom rank between Domain and\n"
+            "Phylum.)\n\n"
             "• ZOTUs-Table-8Levels.tab [Downstream analysis]\n"
             "• ZOTUs-Seqs-8Levels.fasta [Downstream analysis]\n"
             "• ZOTUs-Krona-8Levels.html [Complementary]\n"
@@ -774,6 +941,8 @@ def get_pipeline_readme_content(pipeline_type: str) -> str:
             "  - What they are: The exact same ZOTU results as above, but with 8 taxonomic\n"
             "    ranks that include the bacterial Kingdom rank (e.g., Bacillati,\n"
             "    Pseudomonadati, Fusobacteriati) between Domain and Phylum.\n"
+            "    The Kingdom comes from SINA. It stays empty when SINA assigned nothing below\n"
+            "    Domain, and reads NA-Kingdom if a lower rank is known but no Kingdom was found.\n"
             "  - What they are used for: Use the *-8Levels files if you need the latest SILVA\n"
             "    144+ kingdom classification. Use the standard (7-level) files above if\n"
             "    downstream software (like PICRUSt2 or older R scripts) strictly requires\n"
@@ -797,13 +966,22 @@ def get_pipeline_readme_content(pipeline_type: str) -> str:
             "Below is an explanation of each output file in this folder and how to use it.\n"
             "Files tagged [Downstream analysis] are the results to use in your analysis;\n"
             "files tagged [Complementary] help you check, trace or explore them.\n\n\n"
+            "Taxonomy in these files\n"
+            "-----------------------\n"
+            "Each TAC OTU shows the taxonomy of its centroid ZOTU: SINA's classification\n"
+            "against the SILVA database, as SINA wrote\n"
+            "it: Domain, Phylum, Class, Order, Family and Genus. The Species place is always\n"
+            "empty. Ranks SINA could not assign are empty, and names such as 'uncultured' or\n"
+            "'Incertae Sedis' (unplaced) are kept as SINA wrote them. With SILVA >= 144 the\n"
+            "Kingdom is only in the *-8Levels files. The TIC pipeline completes this taxonomy\n"
+            "(see the TIC_Pipeline folder).\n\n\n"
             "1. Primary Abundance Tables\n"
             "---------------------------\n"
             "• OTUs-Table-TAC.tab [Downstream analysis]\n"
             "  - What it is: A tab-separated text table containing the abundance count of\n"
             "    each TAC OTU cluster in each sample. Rows are TAC OTUs (clustered at 98.7%\n"
             "    similarity), columns are your sample IDs, and the last column shows the\n"
-            "    assigned taxonomy (Domain down to Species).\n"
+            "    taxonomy of its centroid ZOTU (see 'Taxonomy in these files').\n"
             "  - What it is used for: This is the primary abundance table for TAC mode.\n"
             "    Open it in Microsoft Excel, R, Python, or statistical software to analyze\n"
             "    microbiome diversity and compare microbial communities between sample groups.\n\n"
@@ -831,7 +1009,19 @@ def get_pipeline_readme_content(pipeline_type: str) -> str:
             "  - What it is: A two-column mapping table that connects each original ZOTU\n"
             "    identifier to the TAC OTU cluster it was assigned to.\n"
             "  - What it is used for: Full traceability. Use this file if you need to know\n"
-            "    which exact sequence variants (ZOTUs) were merged into a given TAC OTU.\n\n\n"
+            "    which exact sequence variants (ZOTUs) were merged into a given TAC OTU.\n\n"
+            "• cluster_centroids.fasta [Complementary]\n"
+            "• cluster_centroids-8Levels.fasta [Complementary]\n"
+            "  - What it is: The direct output of TAC clustering (USEARCH cluster_smallmem):\n"
+            "    the centroid of each cluster, still named by its ZOTU (Zotu<n>). The\n"
+            "    -8Levels copy, made only with SILVA >= 144, adds the Kingdom.\n"
+            "  - What it is used for: Checking which ZOTU became each centroid. For analysis,\n"
+            "    use OTUs-Seqs-TAC.fasta, which holds the same sequences named OTU<n>.\n\n"
+            "• otu_clusters.uc [Complementary]\n"
+            "  - What it is: USEARCH's clustering record (UC format): one line per ZOTU with\n"
+            "    the centroid it was assigned to and its identity to that centroid.\n"
+            "  - What it is used for: Detailed traceability; Map-ZOTUs-OTUs-TAC.tab gives\n"
+            "    the same assignment in an easier form.\n\n\n"
             "3. Phylogenetic Trees\n"
             "---------------------\n"
             "• OTUs-Tree-nj-TAC.tre [Downstream analysis]\n"
@@ -847,8 +1037,8 @@ def get_pipeline_readme_content(pipeline_type: str) -> str:
             "    the taxonomic breakdown of your TAC OTUs visually.\n\n\n"
             "5. SILVA 144+ Dual Outputs (*-8Levels.*)\n"
             "----------------------------------------\n"
-            "(Generated when a reference database with bacterial kingdoms is used,\n"
-            "e.g. SILVA >= 144)\n\n"
+            "(Only with SILVA >= 144, whose taxonomy has a Kingdom rank between Domain and\n"
+            "Phylum.)\n\n"
             "• OTUs-Table-TAC-8Levels.tab [Downstream analysis]\n"
             "• OTUs-Seqs-TAC-8Levels.fasta [Downstream analysis]\n"
             "• OTUs-Krona-8Levels.html [Complementary]\n"
@@ -856,8 +1046,21 @@ def get_pipeline_readme_content(pipeline_type: str) -> str:
             "• Spike_Normalized-OTUs-Table-TAC-8Levels.tab (if spike-ins were used) [Downstream analysis]\n"
             "  - What they are: The exact same TAC results as above, but with 8 taxonomic\n"
             "    ranks including the bacterial Kingdom rank (e.g., Bacillati, Pseudomonadati).\n"
+            "    The Kingdom is that of the centroid ZOTU, from SINA. It stays empty when SINA\n"
+            "    assigned nothing below Domain, and reads NA-Kingdom if a lower rank is known\n"
+            "    but no Kingdom was found.\n"
             "  - What they are used for: Use the *-8Levels files for the latest SILVA 144+\n"
-            "    taxonomy, or use the standard files for downstream tools expecting 7 levels.\n"
+            "    taxonomy, or use the standard files for downstream tools expecting 7 levels.\n\n\n"
+            "6. Input Copies\n"
+            "---------------\n"
+            "• ZOTUs-Seqs.fasta [Complementary]\n"
+            "• ZOTUs-Table.tab [Complementary]\n"
+            "• ZOTUs-Tree-nj.tre [Complementary]\n"
+            "  - What they are: Copies of the ZOTU pipeline's ZOTUs-Seqs.fasta, ZOTUs-Table.tab\n"
+            "    and ZOTUs-Tree-nj.tre that TAC started from, identical to the files in\n"
+            "    ZOTU_Pipeline. The tree is there only if the ZOTU pipeline could build one.\n"
+            "  - What they are used for: Checking TAC's input. For ZOTU-level analyses, use\n"
+            "    the files in ZOTU_Pipeline.\n"
             "===============================================================================\n"
         )
     elif norm in {"tic", "tic_pipeline"}:
@@ -880,6 +1083,16 @@ def get_pipeline_readme_content(pipeline_type: str) -> str:
             "Below is an explanation of each output file in this folder and how to use it.\n"
             "Files tagged [Downstream analysis] are the results to use in your analysis;\n"
             "files tagged [Complementary] help you check, trace or explore them.\n\n\n"
+            "Taxonomy in these files\n"
+            "-----------------------\n"
+            "TIC completes the taxonomy SINA assigned: every rank from Domain to Species has\n"
+            "a value. An unknown Phylum, Class or Order is written NA-Phylum, NA-Class or\n"
+            "NA-Order (an unknown Domain NA-Domain). An unknown Family or Genus gets the name\n"
+            "of the TIC cluster it belongs to, FOTU<n> or GOTU<n>, and the Species place holds\n"
+            "the SOTU's name, SOTU<n>. Names such as 'uncultured' count as unknown; 'Incertae\n"
+            "Sedis' (unplaced) is kept when a known name follows it, e.g. a known genus in an\n"
+            "unplaced family. FOTU, GOTU and SOTU numbers are labels within one run: compare\n"
+            "runs by taxonomy or sequence, never by these numbers.\n\n\n"
             "1. Primary Abundance Tables\n"
             "---------------------------\n"
             "• SOTUs-Table-TIC.tab [Downstream analysis]\n"
@@ -924,10 +1137,17 @@ def get_pipeline_readme_content(pipeline_type: str) -> str:
             "2. Representative Sequences & Quality Control\n"
             "---------------------------------------------\n"
             "• SOTUs-Seqs-TIC.fasta [Downstream analysis]\n"
-            "  - What it is: A standard FASTA file containing the representative (centroid)\n"
-            "    DNA sequence for each Species-level OTU (SOTU), with taxonomy in the headers.\n"
+            "  - What it is: A standard FASTA file with one sequence for each Species-level OTU\n"
+            "    (SOTU), that of its main ZOTU (the one with the most reads), with taxonomy in\n"
+            "    the headers.\n"
             "  - What it is used for: Sequence alignments, database queries (BLAST), and\n"
             "    verifying representative sequences.\n\n"
+            "• TIC-FullTaxonomy-Sequences.fasta [Downstream analysis]\n"
+            "  - What it is: The sequence of every bacterial ZOTU with the full taxonomy TIC\n"
+            "    completed for it; the Species place names the ZOTU's SOTU.\n"
+            "  - What it is used for: The sequences that go with\n"
+            "    ZOTU-Table-OnlyBacteria-FullTaxonomy.tab, e.g. for alignments or BLAST\n"
+            "    searches at ZOTU level.\n\n"
             "• Invalid-Tax-Seqs-TIC.fasta [Complementary]\n"
             "  - What it is: A FASTA file containing sequences that failed taxonomic\n"
             "    validation (e.g., non-bacterial reads, mitochondrial/chloroplast DNA, or\n"
@@ -939,7 +1159,8 @@ def get_pipeline_readme_content(pipeline_type: str) -> str:
             "------------------------------\n"
             "• Map-SOTU-ZOTU.tab [Complementary]\n"
             "  - What it is: A mapping table showing which exact ZOTUs were clustered into\n"
-            "    each SOTU (Species-level OTU).\n"
+            "    each SOTU (Species-level OTU). The first ZOTU listed for each SOTU is its\n"
+            "    main ZOTU (most reads).\n"
             "  - What it is used for: Investigating within-species sequence diversity and\n"
             "    tracking which sequence variants belong to which species cluster.\n\n"
             "• Map-GOTU-SOTU.tab [Complementary]\n"
@@ -953,8 +1174,8 @@ def get_pipeline_readme_content(pipeline_type: str) -> str:
             "4. Phylogenetic Trees\n"
             "---------------------\n"
             "• SOTUs-Tree-nj-TIC.tre [Downstream analysis]\n"
-            "  - What it is: A phylogenetic tree of SOTU centroids in Newick format (.tre),\n"
-            "    built using Neighbor-Joining.\n"
+            "  - What it is: A phylogenetic tree of the SOTUs, each represented by its main\n"
+            "    ZOTU, in Newick format (.tre), built using Neighbor-Joining.\n"
             "  - What it is used for: Phylogeny-aware diversity calculations (UniFrac) in\n"
             "    QIIME 2 or phyloseq, and visualization in tree viewers like FigTree or iTOL.\n\n\n"
             "5. Interactive Visualizations\n"
@@ -965,18 +1186,35 @@ def get_pipeline_readme_content(pipeline_type: str) -> str:
             "    SOTUs in Chrome, Firefox, Safari, or Edge.\n\n\n"
             "6. SILVA 144+ Dual Outputs (*-8Levels.*)\n"
             "----------------------------------------\n"
-            "(Generated when a reference database with bacterial kingdoms is used,\n"
-            "e.g. SILVA >= 144)\n\n"
+            "(Only with SILVA >= 144, whose taxonomy has a Kingdom rank between Domain and\n"
+            "Phylum.)\n\n"
             "• SOTUs-Table-TIC-8Levels.tab [Downstream analysis]\n"
             "• SOTUs-Seqs-TIC-8Levels.fasta [Downstream analysis]\n"
             "• SOTUs-Krona-8Levels.html [Complementary]\n"
             "• Invalid-Tax-Seqs-TIC-8Levels.fasta [Complementary]\n"
+            "• TIC-FullTaxonomy-Sequences-8Levels.fasta [Downstream analysis]\n"
+            "• ZOTU-Table-OnlyBacteria-FullTaxonomy-8Levels.tab [Downstream analysis]\n"
+            "• ZOTU-Table-All-FullTaxonomy-8Levels.tab (present if non-bacterial sequences were "
+            "detected) [Downstream analysis]\n"
             "• SampleMinCount_Normalized-SOTUs-Table-TIC-8Levels.tab [Downstream analysis]\n"
             "• Spike_Normalized-SOTUs-Table-TIC-8Levels.tab (if spike-ins were used) [Downstream analysis]\n"
             "  - What they are: The exact same TIC results as above, but with 8 taxonomic\n"
             "    ranks including the bacterial Kingdom rank (e.g., Bacillati, Pseudomonadati).\n"
+            "    The Kingdom comes from SINA. TIC never puts ZOTUs of different Kingdoms into\n"
+            "    one cluster, so each SOTU has exactly one Kingdom. NA-Kingdom means that no\n"
+            "    Kingdom is known (e.g. for ZOTUs SINA classified only to Domain).\n"
             "  - What they are used for: Use the *-8Levels files for the latest SILVA 144+\n"
-            "    kingdom taxonomy, or use the standard files for tools requiring 7 levels.\n"
+            "    kingdom taxonomy, or use the standard files for tools requiring 7 levels.\n\n\n"
+            "7. Input Copies\n"
+            "---------------\n"
+            "• ZOTUs-Seqs.fasta [Complementary]\n"
+            "• ZOTUs-Table.tab [Complementary]\n"
+            "• ZOTUs-Tree-nj.tre [Complementary]\n"
+            "  - What they are: Copies of the ZOTU pipeline's ZOTUs-Seqs.fasta, ZOTUs-Table.tab\n"
+            "    and ZOTUs-Tree-nj.tre that TIC started from, identical to the files in\n"
+            "    ZOTU_Pipeline. The tree is there only if the ZOTU pipeline could build one.\n"
+            "  - What they are used for: Checking TIC's input. For ZOTU-level analyses, use\n"
+            "    the files in ZOTU_Pipeline.\n"
             "===============================================================================\n"
         )
     elif norm in {"picrust2", "picrust2_inputs", "picrust"}:
@@ -997,13 +1235,17 @@ def get_pipeline_readme_content(pipeline_type: str) -> str:
             "compatible with the official PICRUSt2 pipeline (picrust2_pipeline.py).\n\n\n"
             "Files in this Folder\n"
             "--------------------\n"
-            "• <Pipeline>__*OTUs-Table*-For-PICRUSt2.tab\n"
+            "• <Pipeline>__*-For-PICRUSt2.tab\n"
             "  - What it is: Clean abundance tables in tab-separated format where the\n"
             "    taxonomy column has been removed and sequence identifiers match the FASTA.\n"
+            "    The name says which pipeline folder and which table each one comes from;\n"
+            "    the TAC_Pipeline__ZOTUs-* and TIC_Pipeline__ZOTU*-* files come from the\n"
+            "    ZOTU input copies in those folders, so pair them with the matching\n"
+            "    ZOTUs-Seqs file.\n"
             "  - What it is used for: Provide this file to the `--input` (-i) argument of\n"
             "    PICRUSt2:\n"
             "      picrust2_pipeline.py -s <Seqs.fasta> -i <Table.tab> -o picrust2_out ...\n\n"
-            "• <Pipeline>__*OTUs-Seqs*-For-PICRUSt2.fasta\n"
+            "• <Pipeline>__*-For-PICRUSt2.fasta\n"
             "  - What it is: Clean FASTA files containing only the sequence identifier and\n"
             "    the DNA sequence (all spaces, descriptions, and taxonomy headers removed).\n"
             "  - What it is used for: Provide this file to the `--study_fasta` (-s) argument\n"
@@ -1022,10 +1264,17 @@ def get_pipeline_readme_content(pipeline_type: str) -> str:
             "Files in this Folder\n"
             "--------------------\n"
             "• sorted.fasta\n"
-            "  - What it is: The combined unique DNA sequences from all samples, sorted by\n"
-            "    their abundance (sequence count) across the entire dataset.\n"
-            "  - What it is used for: Input to clustering algorithms (e.g., USEARCH cluster_otus\n"
-            "    and unoise3), which require sequences sorted from highest to lowest abundance.\n\n"
+            "• sorted.fastq\n"
+            "  - What they are: The quality-filtered reads of all samples pooled into one\n"
+            "    file, each read labelled with its sample (FASTA, and FASTQ with quality\n"
+            "    scores).\n"
+            "  - What they are used for: Input to dereplication and to building the\n"
+            "    abundance tables (reads are mapped back to ZOTUs and OTUs).\n\n"
+            "• sorted_size.fasta\n"
+            "  - What it is: The unique DNA sequences of all samples, sorted by read count\n"
+            "    (most reads first; equal counts in a fixed order).\n"
+            "  - What it is used for: Input to unoise3 (ZOTUs) and cluster_otus (OTUs), which\n"
+            "    need sequences sorted from highest to lowest abundance.\n\n"
             "• derep.fasta\n"
             "  - What it is: Dereplicated sequences containing size annotations indicating\n"
             "    how many times each sequence was observed.\n"
@@ -1086,6 +1335,9 @@ def get_pipeline_readme_content(pipeline_type: str) -> str:
             "• Pipeline_log.txt\n"
             "  - Complete log of all preprocessing steps: quality trimming, pair merging,\n"
             "    read filtering, spike-in removal, and read count statistics.\n\n"
+            "• TACTICPipeline_args.yml\n"
+            "  - A copy of the settings file the run used (thresholds, filters, clustering\n"
+            "    options). Keep it with the results to repeat or report the analysis.\n\n"
             "• Analysis_log.txt\n"
             "  - Complete log of all clustering, taxonomic classification, normalization,\n"
             "    and tree-building steps.\n\n"
@@ -1200,6 +1452,56 @@ def remove_intermediate_files(pipeline_dir: str) -> List[str]:
             item.unlink()
             removed.append(str(item))
     return removed
+
+
+_SIZE_ANNOTATION_RE = re.compile(r";size=(\d+)")
+
+
+def natural_key(text: str) -> list:
+    """Number-aware sort key: 'Zotu2' before 'Zotu10', 'S2' before 'S10'."""
+    return [int(part) if part.isdigit() else part for part in re.split(r"(\d+)", text)]
+
+
+def most_reads_first(header: str, sequence: str) -> tuple:
+    """Sort key of dereplicated reads: most reads (';size=') first, ties by the sequence itself."""
+    size = _SIZE_ANNOTATION_RE.search(header)
+    return (-int(size.group(1)) if size else 0, sequence)
+
+
+def sort_fasta_records(fasta_path: str, key: Callable[[str, str], object]) -> None:
+    """Rewrite a FASTA file with one-line records sorted by key(header line, sequence)."""
+    records: List[List[str]] = []
+    with open(fasta_path, "r", encoding="utf-8") as fio:
+        for line in fio:
+            line = line.rstrip("\r\n")
+            if line.startswith(">"):
+                records.append([line, ""])
+            elif records:
+                records[-1][1] += line.strip()
+    records.sort(key=lambda record: key(*record))
+    sorted_path = Path(f"{fasta_path}.sorted")
+    sorted_path.write_text(
+        "".join(f"{header}\n{seq}\n" for header, seq in records), encoding="utf-8")
+    os.replace(sorted_path, fasta_path)
+
+
+def sort_otu_table(table_path: str, sep: str = "\t") -> None:
+    """
+    Sort a table's rows by ID and its sample columns by name, number-aware (Zotu2 before
+    Zotu10, S2 before S10); the ID column stays first and a Taxonomy column last. Values
+    are kept as written.
+    """
+    with open(table_path, "r", encoding="utf-8") as fio:
+        lines = [line.rstrip("\r\n") for line in fio if line.strip()]
+    if not lines:
+        return
+    header = lines[0].split(sep)
+    last_sample = len(header) - 1 - (header[-1].strip().lower() == "taxonomy")
+    order = [0] + sorted(range(1, last_sample + 1), key=lambda i: natural_key(header[i]))
+    order += list(range(last_sample + 1, len(header)))
+    rows = sorted((line.split(sep) for line in lines[1:]), key=lambda cols: natural_key(cols[0]))
+    with open(table_path, "w", encoding="utf-8") as fio:
+        fio.write("".join(sep.join(cols[i] for i in order) + "\n" for cols in [header] + rows))
 
 
 def onelinefasta(fastafilepath):

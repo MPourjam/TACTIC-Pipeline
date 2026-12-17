@@ -14,19 +14,21 @@ from spike_normalizer import normalize_otu_table
 from pathlib import Path, PurePath
 from .analysis_helper import (
     build_cluster_id_kingdom_map,
-    build_kingdom_lookup_from_sina_csv,
-    ensure_7level_semicolons_in_fasta,
-    ensure_7level_semicolons_in_table,
+    finish_tic_outputs,
     format_taxonomy_levels,
     generate_kingdom_enriched_pipeline_outputs,
-    has_fasta_records,
-    is_silva_144_or_newer,
+    kingdom_lookup_for_run,
+    most_reads_first,
+    natural_key,
     onelinefasta,
-    parse_sina_taxonomy,
     prepare_picrust2_input,
     remove_intermediate_files,
+    sort_fasta_records,
+    sort_otu_table,
     write_all_pipeline_readmes,
+    write_kingdom_enriched_fasta,
     write_pipeline_readme,
+    write_taxed_fasta,
     write_taxonomy_levels_readme,
 )
 import logging
@@ -295,6 +297,9 @@ def sort_seqs(to_sort_fasta: str, by: str = 'size') -> str:
             str(POOL_SIZE)
         ]
         system_sub(cmd_to_call_list, force_log=True)
+        # usearch's order of equal sizes depends on the pooling order and threads; unoise3 and
+        # cluster_otus number and pick by this order
+        sort_fasta_records(sorted_fasta_file, most_reads_first)
     elif by == 'length':
         cmd_to_call_list = [
             USEARCH_11_BIN,
@@ -374,6 +379,8 @@ def filter16S(input_fasta_name: str, output_fasta_name: str, skip: bool = False)
             ]
         )
         system_sub(["rm", "-r", "idx", "kvdb", "out"])
+    # -otutab gives tied reads to the first sequence in the file: keep a fixed order
+    sort_fasta_records(output_fasta_name, lambda header, _: natural_key(header[1:]))
     return output_fasta_name
 
 
@@ -436,7 +443,7 @@ def build_ZOTU_table(raw_seq_file: str, zotu_seq_file: str, match_id: float) -> 
     ]
 
     system_sub(cmd_to_call_list, force_log=True)
-
+    sort_otu_table(str(otu_tab))  # usearch's row and sample order changes between runs
     return str(otu_tab)
 
 
@@ -467,6 +474,7 @@ def build_OTU_table(raw_seq_file: str, otu_seq_file: str) -> None:
     # another ZOTU before reaching its corresponding original ZOTU sequence at smimilarities higher than 0.97. It
     # happens when the ZOTU is created
     system_sub(cmd_to_call_list, force_log=True)
+    sort_otu_table(str(otu_tab))  # usearch's row and sample order changes between runs
     return str(otu_tab)
 
 
@@ -538,34 +546,8 @@ def addTax_new(zotu_fasta_path):
         "test_{}".format(filename),
     ]
     system_sub(cmd_to_call_list, force_log=True)
-
-    new_taxed_path = os.path.join(dirname, "taxed_{}".format(filename))
-    seqs = read_file(str(zotu_fasta_path))
-    zotunames = []
-    zotuseqs = []
-    for seql in seqs:
-        if seql[0] == ">":
-            zotunames.append(seql[1:])
-        else:
-            zotuseqs.append(seql)
-    zotu_seq_dict = dict(zip(zotunames, zotuseqs))
     sina_test_out = os.path.join(dirname, 'test_{}.csv'.format("".join(filename.split(".")[:-1])))
-    silva_contents_header = read_file(sina_test_out)
-    silva_contents = silva_contents_header[1:]
-    raw_taxonomies = [
-        line.split(',')[6]
-        for line in silva_contents
-        if len(line.split(',')) > 6
-    ]
-    is_v144_plus = is_silva_144_or_newer(str(DB_LOC), sample_taxonomies=raw_taxonomies)
-    with open(new_taxed_path, 'w+') as out_file:
-        for line in silva_contents:
-            line_tokens = line.split(',')
-            silva_taxo = line_tokens[6]
-            full_silva_taxo, _, _ = parse_sina_taxonomy(silva_taxo, is_v144_plus=is_v144_plus)
-            seq_name = line_tokens[0]
-            out_file.write('>' + seq_name + ' ' + "tax=" + full_silva_taxo + '\n' + zotu_seq_dict[seq_name] + '\n')
-    shutil.move(new_taxed_path, filename)
+    write_taxed_fasta(zotu_fasta_path, sina_test_out, str(DB_LOC))
 
 
 def addTax_to_table(table_file: str, taxed_seq_file: str, replace_originals: bool = True):
@@ -1472,7 +1454,10 @@ def tic_pipeline(
         species_id: float = 0.987,
         genus_id: float = 0.95,  # These thresholds are taken from TIC paper
         family_id: float = 0.90,  # These thresholds are taken from TIC paper
-        tic_logger: logging.Logger = ANA_LOG) -> None:
+        tic_logger: logging.Logger = ANA_LOG,
+        silva_144: bool = False,
+        zotu_kingdom_map: dict = None,
+        phylum_kingdom_map: dict = None) -> None:
     """
     TIC (Taxonomy Informed Clustering) pipeline, takes a set of ZOTUs and cluster
      them at 98.7% similarity to create SOTUs, at 97% to create GUTUs and at 95%
@@ -1491,30 +1476,50 @@ def tic_pipeline(
         The similarity threshold to cluster at family level
     :param tic_logger: logging.Logger
         The logger to use
+    :param silva_144: bool
+        SILVA >= 144 (kingdom_lookup_for_run): TIClust clusters with the Kingdom, so no
+        FOTU, GOTU or SOTU mixes Kingdoms
+    :param zotu_kingdom_map, phylum_kingdom_map: dict
+        Kingdom lookups of kingdom_lookup_for_run, used when silva_144
     :return None
     """
     zotus_seq_path = Path(zotus_seq_fasta).absolute()
-    tic_analysis = TICAnalysis(
-        taxed_fasta_file_path=zotus_seq_path,
-        zotu_table_file=zotus_table_file,
-        logger_obj=tic_logger
-    )
-    tic_logger.info(
-        '# Clustering ZOTUs at %s, %s, %s similarity thresholds for '
-        'species, genus and family levels respectively',
-        species_id,
-        genus_id,
-        family_id
-    )
+    tic_input = zotus_seq_path
+    if silva_144:
+        # TIClust needs SINA's 8 ranks. Known limit: a zOTU whose Kingdom is not found
+        # (NA-Kingdom) is clustered as known only to Domain (TIClust logs it).
+        tic_input = zotus_seq_path.with_name("TIC-input-8Ranks.fasta")
+        write_kingdom_enriched_fasta(
+            str(zotus_seq_path), str(tic_input), zotu_kingdom_map, phylum_kingdom_map,
+            target_levels=8,
+        )
+    try:
+        tic_analysis = TICAnalysis(
+            taxed_fasta_file_path=tic_input,
+            zotu_table_file=zotus_table_file,
+            logger_obj=tic_logger,
+            silva_144_taxonomy=silva_144,
+        )
+        tic_logger.info(
+            '# Clustering ZOTUs at %s, %s, %s similarity thresholds for '
+            'species, genus and family levels respectively',
+            species_id,
+            genus_id,
+            family_id
+        )
 
-    tic_analysis.run(
-        threads=POOL_SIZE,
-        cluster_thresholds_d={
-            "species": species_id,
-            "genus": genus_id,
-            "family": family_id
-        }
-    )
+        tic_analysis.run(
+            threads=POOL_SIZE,
+            cluster_thresholds_d={
+                "species": species_id,
+                "genus": genus_id,
+                "family": family_id
+            }
+        )
+    finally:
+        if tic_input != zotus_seq_path:
+            tic_input.unlink(missing_ok=True)
+    finish_tic_outputs(tic_analysis)
     sotu_zotu_map = {}
     with open(tic_analysis.sotu_zotu_file_path, 'r') as sotu_zotu_fio:
         sotu_zotu_fio.readline().strip()
@@ -1538,33 +1543,12 @@ def tic_pipeline(
             rename_map={zotus[0]: otu for otu, zotus in sotu_zotu_map.items()},
             output_file=str(sotus_tree_file)
         )
-    for tab_file in sorted(tic_analysis.tic_wd.glob("*.tab")):
-        if not tab_file.name.startswith("Map-"):
-            ensure_7level_semicolons_in_table(str(tab_file))
-    for fasta_file in sorted(tic_analysis.tic_wd.glob("*.fasta")):
-        ensure_7level_semicolons_in_fasta(str(fasta_file))
-
     tic_logger.info('# Adding Krona HTML')
     create_krona(
         krona_importtext,
-        str(tic_analysis.sotu_table_path),
+        str(tic_analysis.tic_wd / "SOTUs-Table-TIC.tab"),
         output_html_name="SOTUs-Krona.html"
     )
-    invalid_tax_seqs = tic_analysis.tic_wd / "Invalid-Tax-Seqs-TIC.fasta"
-    shutil.move(tic_analysis.non_bact_fasta_path, invalid_tax_seqs)
-    shutil.move(tic_analysis.sotu_fasta_path, tic_analysis.tic_wd / "SOTUs-Seqs-TIC.fasta")
-    shutil.move(tic_analysis.sotu_table_path, tic_analysis.tic_wd / "SOTUs-Table-TIC.tab")
-
-    # When no non-bacterial sequences exist in the dataset, ZOTU-Table-All-FullTaxonomy.tab
-    # is identical to ZOTU-Table-OnlyBacteria-FullTaxonomy.tab. Remove the redundant All table.
-    all_full_tax_file = tic_analysis.zotu_table_full_tax_file
-    if not has_fasta_records(invalid_tax_seqs) and all_full_tax_file.exists():
-        tic_logger.info(
-            "# No non-bacterial sequences present; removing redundant %s",
-            all_full_tax_file.name
-        )
-        all_full_tax_file.unlink()
-
     move_content_to_parent_directory(tic_analysis.tic_wd)
     write_pipeline_readme(str(tic_analysis.tic_wd.parent), "tic")
 
@@ -1572,6 +1556,57 @@ def tic_pipeline(
         str(tic_analysis.tic_wd.parent / "SOTUs-Table-TIC.tab"),
         str(tic_analysis.tic_wd.parent / "SOTUs-Seqs-TIC.fasta")
     )
+
+
+def write_8level_outputs(
+        analysis_dir,
+        pipeline_dirs: dict,
+        pipelines: list,
+        zotu_kingdom_map: dict,
+        otu_kingdom_map: dict,
+        phylum_kingdom_map: dict,
+        logger: logging.Logger = ANA_LOG) -> None:
+    """
+    SILVA >= 144 only: the '-8Levels' copy (Kingdom restored) of every output with
+    taxonomy in the given pipelines ('zotu', 'otu', 'tac', 'tic'), and the readme.
+    """
+    logger.info('# Generating SILVA >= 144 Kingdom-enriched taxonomy output files')
+    kingdom_maps = {
+        "zotu": zotu_kingdom_map,
+        "otu": otu_kingdom_map,
+        "tac": build_cluster_id_kingdom_map(
+            str(pipeline_dirs["tac"] / "Map-ZOTUs-OTUs-TAC.tab"), zotu_kingdom_map),
+        "tic": build_cluster_id_kingdom_map(
+            str(pipeline_dirs["tic"] / "Map-SOTU-ZOTU.tab"), zotu_kingdom_map),
+    }
+    for pipeline in pipelines:
+        generate_kingdom_enriched_pipeline_outputs(
+            str(pipeline_dirs[pipeline]),
+            target_levels=8,
+            seq_kingdom_map=kingdom_maps[pipeline],
+            phylum_kingdom_map=phylum_kingdom_map,
+            krona_tool=krona_importtext,
+            create_krona_fn=create_krona,
+        )
+
+    write_taxonomy_levels_readme(str(analysis_dir))
+    sep_line = "=" * 78
+    banner_msg = "\n".join([
+        "",
+        sep_line,
+        "SILVA >= 144 Dual Taxonomy Outputs Generated:",
+        "  • Standard files (e.g. SOTUs-Table-TIC.tab, ZOTUs-Table.tab): Classic 7 levels "
+        "(Domain..Species)",
+        "    -> Recommended for: PICRUSt2 and tools expecting classic 7-level taxonomies.",
+        "  • *-8Levels files (e.g. SOTUs-Table-TIC-8Levels.tab, ZOTUs-Table-8Levels.tab): "
+        "8 levels (Domain..Kingdom..Species)",
+        "    -> Recommended for: SILVA 144+ bacterial kingdom analysis (Bacillati, etc.).",
+        "  • Refer to Output files explanation.html in each pipeline folder",
+        "    for a description of each file.",
+        "  • Refer to README_Taxonomy_Levels.txt in analysis folder for taxonomy details.",
+        sep_line,
+    ])
+    logger.info(banner_msg)
 
 
 def main(
@@ -1780,6 +1815,14 @@ def main(
             artifacts["otu_seqs"] = non_human_otu_seq_file
             to_return[1] = otu_tab_file
 
+    # One SILVA >= 144 decision for the run: removing the Kingdom (addTax_new), TIC and the
+    # 8-level step all use it
+    silva_144, zotu_kingdom_map, otu_kingdom_map, phylum_kingdom_map = kingdom_lookup_for_run(
+        str(pipeline_dirs["zotu"] / "test_ZOTUs-Seqs.csv"),
+        str(pipeline_dirs["otu"] / "test_OTUs-Seqs.csv"),
+        str(DB_LOC),
+    )
+
     if run_tac_pipeline:
         if not artifacts["zotu_table"] or not artifacts["zotu_seqs"]:
             raise ValueError("TAC pipeline requires ZOTU outputs but none were found.")
@@ -1832,7 +1875,10 @@ def main(
                 species_id=ARGS_CLS.complex_tic.species_sim,
                 genus_id=ARGS_CLS.complex_tic.genus_sim,
                 family_id=ARGS_CLS.complex_tic.family_sim,
-                tic_logger=ANA_LOG
+                tic_logger=ANA_LOG,
+                silva_144=silva_144,
+                zotu_kingdom_map=zotu_kingdom_map,
+                phylum_kingdom_map=phylum_kingdom_map,
             )
             # Normalizing Tables
             otu_norm_methods = "No"
@@ -1851,89 +1897,22 @@ def main(
     ANA_LOG.info('# Preparing PICRUSt2 input files')
     prepare_picrust2_input(str(ANALYSIS_DIR))
 
-    zotu_sina_csv = pipeline_dirs["zotu"] / "test_ZOTUs-Seqs.csv"
-    otu_sina_csv = pipeline_dirs["otu"] / "test_OTUs-Seqs.csv"
-    zotu_kingdom_map, zotu_phylum_map = build_kingdom_lookup_from_sina_csv(str(zotu_sina_csv))
-    otu_kingdom_map, otu_phylum_map = build_kingdom_lookup_from_sina_csv(str(otu_sina_csv))
-    combined_phylum_map = {**otu_phylum_map, **zotu_phylum_map}
-    if is_silva_144_or_newer(str(DB_LOC)) or bool(zotu_kingdom_map) or bool(otu_kingdom_map):
-        ANA_LOG.info('# Generating SILVA >= 144 Kingdom-enriched taxonomy output files')
-        if run_zotu_pipeline:
-            generate_kingdom_enriched_pipeline_outputs(
-                str(pipeline_dirs["zotu"]),
-                target_levels=8,
-                seq_kingdom_map=zotu_kingdom_map,
-                phylum_kingdom_map=combined_phylum_map,
-                krona_tool=krona_importtext,
-                create_krona_fn=create_krona,
-            )
-        if run_otu_pipeline:
-            generate_kingdom_enriched_pipeline_outputs(
-                str(pipeline_dirs["otu"]),
-                target_levels=8,
-                seq_kingdom_map=otu_kingdom_map,
-                phylum_kingdom_map=combined_phylum_map,
-                krona_tool=krona_importtext,
-                create_krona_fn=create_krona,
-            )
-        if run_tac_pipeline:
-            tac_kingdom_map = build_cluster_id_kingdom_map(
-                str(pipeline_dirs["tac"] / "Map-ZOTUs-OTUs-TAC.tab"),
-                zotu_kingdom_map,
-            )
-            generate_kingdom_enriched_pipeline_outputs(
-                str(pipeline_dirs["tac"]),
-                target_levels=8,
-                seq_kingdom_map=tac_kingdom_map,
-                phylum_kingdom_map=combined_phylum_map,
-                krona_tool=krona_importtext,
-                create_krona_fn=create_krona,
-            )
-        if run_tic_pipeline:
-            tic_kingdom_map = build_cluster_id_kingdom_map(
-                str(pipeline_dirs["tic"] / "Map-SOTU-ZOTU.tab"),
-                zotu_kingdom_map,
-            )
-            generate_kingdom_enriched_pipeline_outputs(
-                str(pipeline_dirs["tic"]),
-                target_levels=8,
-                seq_kingdom_map=tic_kingdom_map,
-                phylum_kingdom_map=combined_phylum_map,
-                krona_tool=krona_importtext,
-                create_krona_fn=create_krona,
-            )
-
-        write_taxonomy_levels_readme(str(ANALYSIS_DIR))
-        sep_line = "=" * 78
-        banner_msg = "\n".join([
-            "",
-            sep_line,
-            "SILVA >= 144 Dual Taxonomy Outputs Generated:",
-            "  • Standard files (e.g. SOTUs-Table-TIC.tab, ZOTUs-Table.tab): Classic 7 levels (Domain..Species)",
-            "    -> Recommended for: PICRUSt2 and tools expecting classic 7-level taxonomies.",
-            "  • *-8Levels files (e.g. SOTUs-Table-TIC-8Levels.tab, ZOTUs-Table-8Levels.tab): 8 levels (Domain..Kingdom..Species)",
-            "    -> Recommended for: SILVA 144+ bacterial kingdom analysis (Bacillati, etc.).",
-            "  • Refer to Output files explanation.html in each pipeline folder",
-            "    for a description of each file.",
-            "  • Refer to README_Taxonomy_Levels.txt in analysis folder for taxonomy details.",
-            sep_line,
-        ])
-        ANA_LOG.info(banner_msg)
+    active_pipelines = [
+        name for name, active in (
+            ("zotu", run_zotu_pipeline), ("otu", run_otu_pipeline),
+            ("tac", run_tac_pipeline), ("tic", run_tic_pipeline),
+        ) if active
+    ]
+    if silva_144:
+        write_8level_outputs(
+            ANALYSIS_DIR, pipeline_dirs, active_pipelines,
+            zotu_kingdom_map, otu_kingdom_map, phylum_kingdom_map, ANA_LOG,
+        )
 
     # SINA outputs (test_*) and tree building inputs (shortened_algn_*) are not needed from here on
     for pipeline_dir in pipeline_dirs.values():
         for removed_file in remove_intermediate_files(str(pipeline_dir)):
             ANA_LOG.debug(f"Removed intermediate file {removed_file}")
-
-    active_pipelines = []
-    if run_zotu_pipeline:
-        active_pipelines.append("zotu")
-    if run_otu_pipeline:
-        active_pipelines.append("otu")
-    if run_tac_pipeline:
-        active_pipelines.append("tac")
-    if run_tic_pipeline:
-        active_pipelines.append("tic")
 
     created_readmes = write_all_pipeline_readmes(
         str(ANALYSIS_DIR),

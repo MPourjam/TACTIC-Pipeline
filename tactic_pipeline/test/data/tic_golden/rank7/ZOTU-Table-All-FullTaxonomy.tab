@@ -1,0 +1,170 @@
+#OTU ID	S1	S2	S3	S10	S11	S20	Taxonomy
+Zotu1	28	15	0	16	144	49	Bacteria;Pseudomonadota;Gammaproteobacteria;Enterobacterales;Enterobacteriaceae;Escherichia-Shigella;SOTU1
+Zotu2	96	74	0	0	0	9	Bacteria;Candidatus Hydrogenedentota;Candidatus Hydrogenedentia;Candidatus Hydrogenedentales;Candidatus Hydrogenedentaceae;Candidatus Hydrogenedens;SOTU2
+Zotu3	47	17	256	36	0	3	NA-Domain;NA-Phylum;NA-Class;NA-Order;NA-Family;NA-Genus;NA-Species
+Zotu4	24	0	0	140	33	57	Bacteria;Thermotogota;Thermotogae;Kosmotogales;Kosmotogaceae;Mesotoga;SOTU3
+Zotu5	22	0	71	16	151	25	Bacteria;Pseudomonadota;Alphaproteobacteria;Rhodobacterales;Roseobacteraceae;Roseovarius--other;SOTU4
+Zotu6	17	62	0	11	14	5	Bacteria;Minisyncoccota;Candidatus Saccharimonadia;NA-Order;FOTU1;GOTU1;SOTU5
+Zotu7	10	4	16	8	0	31	Bacteria;Vulcanimicrobiota;NA-Class;NA-Order;FOTU2;GOTU2;SOTU6
+Zotu8	24	10	175	0	20	6	Bacteria;Incertae Sedis;Incertae Sedis;FW113;FOTU3;GOTU3;SOTU7
+Zotu9	195	14	6	19	4	348	Bacteria;Clostridiota;Clostridia;Acetivibrionales;Lachnospiraceae;Blautia;SOTU8
+Zotu10	3	121	141	10	0	38	Archaea;Methanobacteriota;Methanobacteria;Methanobacteriales;Methanobacteriaceae;Methanobrevibacter;NA-Species
+Zotu11	30	22	23	5	100	47	Bacteria;Bacteroidota;Bacteroidia;Bacteroidales;Bacteroidaceae;Bacteroides;SOTU9
+Zotu12	67	18	116	21	28	7	Bacteria;Planctomycetota;Pla3 lineage;NA-Order;FOTU4;GOTU4;SOTU10
+Zotu13	51	49	10	0	0	46	Archaea;Nanobdellota;Nanoarchaeia--other;Candidatus Woesearchaeales;NA-Family;NA-Genus;NA-Species
+Zotu14	135	50	0	6	0	27	Bacteria;NA-Phylum;NA-Class;NA-Order;FOTU5;GOTU5;SOTU11
+Zotu15	11	0	0	118	2	10	Bacteria;NA-Phylum;NA-Class;NA-Order;FOTU6;GOTU6;SOTU12
+Zotu16	0	0	36	7	2	40	Bacteria;Actinomycetota;Actinomycetes;Frankiales--other;FOTU7;GOTU7;SOTU13
+Zotu17	14	13	0	7	13	158	Bacteria;Fusobacteriota;Fusobacteriia;Fusobacteriales;Leptotrichiaceae;Leptotrichia;SOTU14
+Zotu18	20	4	8	31	0	26	Bacteria;Pseudomonadota;Alphaproteobacteria;Hyphomicrobiales;Hyphomicrobiaceae;Hyphomicrobium;SOTU15
+Zotu19	0	18	66	6	7	7	Bacteria;NA-Phylum;NA-Class;NA-Order;FOTU8;GOTU8;SOTU16
+Zotu20	12	47	0	24	7	11	Bacteria;Clostridiota;Clostridia;Acetivibrionales;FOTU9;GOTU9;SOTU17
+Zotu21	5	6	0	15	5	71	Bacteria;Bacillota;Bacilli;Staphylococcales;Staphylococcaceae;Macrococcus;SOTU18
+Zotu22	0	317	29	27	21	5	Bacteria;Candidatus Hydrothermota;Candidatus Hydrothermia;Candidatus Hydrothermales;Candidatus Hydrothermaceae;Candidatus Hydrothermus;SOTU19
+Zotu23	91	45	1	11	17	41	Bacteria;Pseudomonadota;NA-Class;NA-Order;FOTU10;GOTU10;SOTU20
+Zotu24	31	0	0	19	11	30	Bacteria;Clostridiota;Clostridia;Acetivibrionales;Oscillospiraceae;Faecalibacterium;SOTU21
+Zotu25	127	10	17	40	0	101	Bacteria;NA-Phylum;NA-Class;NA-Order;FOTU11;GOTU11;SOTU22
+Zotu26	3	31	9	674	44	171	Bacteria;Sva0485;Incertae Sedis;Incertae Sedis;Incertae Sedis;Candidatus Acidulidesulfobacterium;SOTU23
+Zotu27	14	32	67	0	17	8	Bacteria;Planctomycetota;Planctomycetia;Pirellulales;Pirellulaceae;Pirellula--other;SOTU24
+Zotu28	23	3	28	46	3	3	Bacteria;Incertae Sedis;Incertae Sedis;SAR324 clade;FOTU12;GOTU12;SOTU25
+Zotu29	12	0	28	16	135	220	Bacteria;NA-Phylum;NA-Class;NA-Order;FOTU13;GOTU13;SOTU26
+Zotu30	4	0	23	0	113	27	Bacteria;Bacteroidota;Bacteroidia;Bacteroidales;Bacteroidaceae;Bacteroides;SOTU9
+Zotu31	5	0	25	37	0	0	Bacteria;Lentisphaerota;Oligosphaeria;NA-Order;FOTU14;GOTU14;SOTU27
+Zotu32	0	18	66	1	39	5	Bacteria;Pseudomonadota;Gammaproteobacteria;Burkholderiales;Comamonadaceae;Rubrivivax--other+Ideonella--other;SOTU28
+Zotu33	25	0	5	0	132	43	Bacteria;Candidatus Bipolaricaulota;Candidatus Bipolaricaulia;Incertae Sedis;Incertae Sedis;Candidatus Acetithermum;SOTU29
+Zotu34	8	60	14	23	11	18	Bacteria;Candidatus Sumerlaeota;Candidatus Sumerlaeia;Candidatus Sumerlaeales;Candidatus Sumerlaeaceae;Candidatus Sumerlaea;SOTU30
+Zotu35	179	28	7	72	0	18	Bacteria;Fusobacteriota;Fusobacteriia;Fusobacteriales;Fusobacteriaceae;Fusobacterium--other;SOTU31
+Zotu36	62	6	4	51	22	5	Bacteria;Pseudomonadota;Gammaproteobacteria;Arenicellales;Arenicellaceae;GOTU15;SOTU32
+Zotu37	33	16	17	14	55	28	Bacteria;Candidatus Bipolaricaulota;Candidatus Bipolaricaulia;Incertae Sedis;Incertae Sedis;AOM-SR-B11;SOTU33
+Zotu38	18	8	6	7	3	26	Bacteria;Pseudomonadota;Gammaproteobacteria;Enterobacterales;Enterobacteriaceae;Escherichia-Shigella;SOTU1
+Zotu39	30	22	23	5	100	47	Bacteria;Bacteroidota;Bacteroidia;Bacteroidales;Bacteroidaceae;Bacteroides;SOTU9
+Zotu40	4	22	0	79	13	17	Bacteria;Pseudomonadota;Gammaproteobacteria;Burkholderiales;Oxalobacteraceae;GOTU16;SOTU34
+Zotu41	0	15	0	26	16	4	Bacteria;Bacteroidota;Saprospiria;Saprospirales;Lewinellaceae;OLB8;SOTU35
+Zotu42	194	7	108	0	0	0	Bacteria;NA-Phylum;NA-Class;NA-Order;FOTU15;GOTU17;SOTU36
+Zotu43	16	11	0	1	116	17	Bacteria;NA-Phylum;NA-Class;NA-Order;FOTU16;GOTU18;SOTU37
+Zotu44	2	0	17	56	108	60	Bacteria;Candidatus Bipolaricaulota;Candidatus Bipolaricaulia;Incertae Sedis;Incertae Sedis;AOM-SR-B11;SOTU38
+Zotu45	24	0	27	13	19	15	Bacteria;Bacillota;Bacilli;Bacillales;FOTU17;GOTU19;SOTU39
+Zotu46	11	38	0	0	7	0	Bacteria;Candidatus Hinthialibacterota;Candidatus Hinthialibacteria;Candidatus Hinthialibacterales;Candidatus Hinthialibacteraceae;GOTU20;SOTU40
+Zotu47	0	18	2	477	6	21	Bacteria;NA-Phylum;NA-Class;NA-Order;FOTU15;GOTU17;SOTU36
+Zotu48	6	0	48	0	11	4	Bacteria;Clostridiota;Clostridia;Acetivibrionales;Oscillospiraceae;Faecalibacterium;SOTU21
+Zotu49	0	3	63	25	0	10	Bacteria;Pseudomonadota;Gammaproteobacteria;Enterobacterales;Enterobacteriaceae;Escherichia-Shigella;SOTU1
+Zotu50	0	0	36	167	32	0	Bacteria;Candidatus Hydrogenedentota;Candidatus Hydrogenedentia;Candidatus Hydrogenedentales;Candidatus Hydrogenedentaceae;Candidatus Hydrogenedens;SOTU41
+Zotu51	0	25	33	88	100	17	Bacteria;Actinomycetota;Actinomycetes;Kitasatosporales;Streptomycetaceae;Streptomyces;SOTU42
+Zotu52	29	11	9	150	17	0	Bacteria;NA-Phylum;NA-Class;NA-Order;FOTU18;GOTU21;SOTU43
+Zotu53	96	19	85	40	8	34	Bacteria;Planctomycetota;Phycisphaerae;Sedimentisphaerales;FOTU19;GOTU22;SOTU44
+Zotu54	13	0	58	23	61	65	Bacteria;Candidatus Zixiibacteriota;NA-Class;NA-Order;FOTU20;GOTU23;SOTU45
+Zotu55	19	5	14	8	0	25	Bacteria;Fusobacteriota;Fusobacteriia;Fusobacteriales;Leptotrichiaceae;Leptotrichia;SOTU46
+Zotu56	63	12	48	42	55	0	Bacteria;Clostridiota;Clostridia;Acetivibrionales;Oscillospiraceae;Faecalibacterium;SOTU21
+Zotu57	42	0	65	210	26	4	Bacteria;Cyanobacteriota;Cyanophyceae;Nostocales;Nostocaceae--other;Cronbergia;SOTU47
+Zotu58	9	32	15	14	8	9	Bacteria;Bacillota;Bacilli;Lactobacillales;Streptococcaceae;Streptococcus;SOTU48
+Zotu59	0	19	10	51	9	52	Bacteria;Actinomycetota;Actinomycetes;Kitasatosporales;Streptomycetaceae;Streptomyces;SOTU49
+Zotu60	51	0	10	30	2	109	Bacteria;Fidelibacterota;NA-Class;NA-Order;FOTU21;GOTU24;SOTU50
+Zotu61	12	28	0	11	8	16	Bacteria;Bacillota;Bacilli;Staphylococcales;Staphylococcaceae;Staphylococcus;SOTU51
+Zotu62	17	5	17	0	6	64	Bacteria;Kiritimatiellota;Kiritimatiellia--other;WCHB1-41;FOTU22;GOTU25;SOTU52
+Zotu63	34	9	34	58	0	3	Bacteria;Thermotogota;Thermotogae;Thermotogales--other;Fervidobacteriaceae;Fervidobacterium;SOTU53
+Zotu64	6	0	0	42	9	10	Bacteria;Pseudomonadota;Gammaproteobacteria;Aeromonadales;Succinivibrionaceae;UCG-001;SOTU54
+Zotu65	16	29	8	3	0	0	Bacteria;Fusobacteriota;Fusobacteriia;Fusobacteriales;Fusobacteriaceae;Fusobacterium;SOTU55
+Zotu66	0	39	0	24	14	0	Archaea;Thermoplasmatota;Candidatus Poseidoniia;Candidatus Poseidoniales;Candidatus Poseidoniaceae;Candidatus Poseidonia;NA-Species
+Zotu67	7	23	146	19	0	3	Bacteria;Bacteroidota;Chitinophagia;Chitinophagales;Incertae Sedis;Pampinifervens;SOTU56
+Zotu68	29	5	43	25	28	280	Bacteria;Candidatus Bipolaricaulota;Candidatus Bipolaricaulia;NA-Order;FOTU23;GOTU26;SOTU57
+Zotu69	0	12	0	29	22	95	Bacteria;Minisyncoccota;Minisyncoccia;NA-Order;FOTU24;GOTU27;SOTU58
+Zotu70	4	46	0	4	33	38	Bacteria;Minisyncoccota;Candidatus Saccharimonadia;Candidatus Nanogingivalales;FOTU25;GOTU28;SOTU59
+Zotu71	0	3	45	0	2	13	Eukaryota;Excavata;Metamonada;Parabasalia;Spirotrichonymphea;pool A symbiont group;NA-Species
+Zotu72	1	239	10	15	32	3	Bacteria;Kiritimatiellota;Kiritimatiellia--other;NA-Order;FOTU26;GOTU29;SOTU60
+Zotu73	12	59	18	0	7	300	Bacteria;Clostridiota;NA-Class;NA-Order;FOTU27;GOTU30;SOTU61
+Zotu74	0	72	0	32	0	2	Bacteria;NA-Phylum;NA-Class;NA-Order;FOTU28;GOTU31;SOTU62
+Zotu75	0	3	0	0	5	8	Bacteria;Bacillota;Bacilli;Lactobacillales;Streptococcaceae;Streptococcus;SOTU48
+Zotu76	1033	6	183	188	2	0	Bacteria;Sva0485;Incertae Sedis;Incertae Sedis;Incertae Sedis;Candidatus Acidulidesulfobacterium;SOTU63
+Zotu77	0	47	2	43	6	25	Bacteria;Clostridiota;Clostridia;Acetivibrionales;Oscillospiraceae;Faecalibacterium;SOTU21
+Zotu78	15	43	12	0	9	89	Archaea;Candidatus Korarchaeota;Candidatus Korarchaeia;Candidatus Korarchaeales;Candidatus Korarchaeaceae;Candidatus Methanodesulfokora;NA-Species
+Zotu79	205	50	685	6	38	4	Bacteria;Pseudomonadota;Alphaproteobacteria;NA-Order;FOTU29;GOTU32;SOTU64
+Zotu80	28	28	0	0	199	3	Bacteria;Acidobacteriota;Vicinamibacteria;Vicinamibacterales;FOTU30;GOTU33;SOTU65
+Zotu81	30	7	9	0	66	41	Bacteria;Cyanobacteriota;Cyanophyceae;Nostocales;Nostocaceae;Cronbergia;SOTU66
+Zotu82	6	0	0	9	7	0	Bacteria;Chlorobiota;Incertae Sedis;Incertae Sedis;Candidatus Kryptoniaceae;GOTU34;SOTU67
+Zotu83	35	33	11	66	13	9	Bacteria;Candidatus Sysuimicrobiota;Candidatus Sysuimicrobiia;Candidatus Sysuimicrobiales;Candidatus Kaftiobacteriaceae;Candidatus Kaftiobacterium;SOTU68
+Zotu84	0	115	0	5	0	0	Bacteria;NA-Phylum;NA-Class;NA-Order;FOTU31;GOTU35;SOTU69
+Zotu85	14	0	47	12	0	16	Bacteria;Incertae Sedis;Incertae Sedis;SAR324 clade;FOTU32;GOTU36;SOTU70
+Zotu86	32	0	0	9	15	18	Bacteria;Candidatus Bipolaricaulota;Candidatus Bipolaricaulia;Incertae Sedis;Incertae Sedis;AOM-SR-B11;SOTU71
+Zotu87	12	21	25	0	3	13	Bacteria;NA-Phylum;NA-Class;NA-Order;FOTU33;GOTU37;SOTU72
+Zotu88	0	0	56	0	0	38	Bacteria;Sva0485;Incertae Sedis;Incertae Sedis;Incertae Sedis;Candidatus Acidulidesulfobacterium;SOTU73
+Zotu89	8	78	171	107	5	0	Bacteria;NA-Phylum;NA-Class;NA-Order;FOTU34;GOTU38;SOTU74
+Zotu90	67	7	4	13	0	0	Eukaryota;Amorphea;Obazoa;Opisthokonta;Nucletmycea;Fungi;NA-Species
+Zotu91	7	395	130	0	36	204	Bacteria;Bacillota;Bacilli;Lactobacillales;Streptococcaceae;Streptococcus;SOTU48
+Zotu92	30	3	12	0	74	0	Bacteria;Pseudomonadota;Gammaproteobacteria;Burkholderiales;Comamonadaceae;Piscinibacter--other;SOTU75
+Zotu93	0	0	28	92	5	0	Bacteria;Gemmatimonadota;Gemmatimonadia;MD2902-B12;FOTU35;GOTU39;SOTU76
+Zotu94	12	10	10	17	120	105	Bacteria;Incertae Sedis;Incertae Sedis;SAR324 clade;FOTU12;GOTU12;SOTU77
+Zotu95	10	25	0	18	12	0	Bacteria;NA-Phylum;NA-Class;NA-Order;FOTU36;GOTU40;SOTU78
+Zotu96	0	0	22	10	4	75	Bacteria;PAUC34f;NA-Class;NA-Order;FOTU37;GOTU41;SOTU79
+Zotu97	33	8	139	36	8	15	Bacteria;Incertae Sedis;Incertae Sedis;SAR324 clade;FOTU12;GOTU12;SOTU80
+Zotu98	71	17	45	0	68	22	Bacteria;Fusobacteriota;Fusobacteriia;Fusobacteriales;Leptotrichiaceae;Pseudoleptotrichia;SOTU81
+Zotu99	24	0	2	0	0	0	Bacteria;Chloroflexota--other;Anaerolineae;Aggregatilineales;FOTU38;GOTU42;SOTU82
+Zotu100	0	132	0	18	36	10	Bacteria;Pseudomonadota;NA-Class;NA-Order;FOTU39;GOTU43;SOTU83
+Zotu101	48	0	285	0	6	5	Bacteria;Pseudomonadota;Alphaproteobacteria;NA-Order;FOTU40;GOTU44;SOTU84
+Zotu102	0	20	13	46	5	0	Bacteria;Chlorobiota;Incertae Sedis;Incertae Sedis;Candidatus Kryptoniaceae;GOTU45;SOTU85
+Zotu103	7	0	8	6	21	15	Bacteria;Bacteroidota;Bacteroidia;Bacteroidales;Muribaculaceae;GOTU46;SOTU86
+Zotu104	5	74	14	19	0	0	Bacteria;Bacteroidota;Bacteroidia;Bacteroidales;Bacteroidaceae;Bacteroides;SOTU9
+Zotu105	57	185	10	0	0	6	Bacteria;Kiritimatiellota;Kiritimatiellia--other;WCHB1-41;FOTU41;GOTU47;SOTU87
+Zotu106	6	33	18	0	0	0	Bacteria;Actinomycetota;Actinomycetes;Kitasatosporales;Streptomycetaceae;GOTU48;SOTU88
+Zotu107	0	0	7	0	0	33	Bacteria;NA-Phylum;NA-Class;NA-Order;FOTU28;GOTU31;SOTU62
+Zotu108	84	25	15	12	0	8	Bacteria;Desulfovibrionota;Desulfovibrionia;Desulfovibrionales;Desulfomicrobiaceae;GOTU49;SOTU89
+Zotu109	57	26	20	12	5	3	Bacteria;Gemmatimonadota;Gemmatimonadia;Gaopeijiales;Gaopeijiaceae;Gaopeijia;SOTU90
+Zotu110	2	32	10	31	60	0	Archaea;Promethearchaeota;NA-Class;NA-Order;NA-Family;NA-Genus;NA-Species
+Zotu111	22	21	131	0	0	12	Bacteria;NA-Phylum;NA-Class;NA-Order;FOTU5;GOTU5;SOTU11
+Zotu112	11	0	4	13	8	5	Bacteria;Fusobacteriota;Fusobacteriia;Fusobacteriales;Fusobacteriaceae;Fusobacterium;SOTU91
+Zotu113	751	48	0	31	4	8	Bacteria;Candidatus Hydrogenedentota;Candidatus Hydrogenedentia;Candidatus Hydrogenedentales;Candidatus Hydrogenedentaceae;Candidatus Hydrogenedens;SOTU92
+Zotu114	59	37	4	14	227	20	Bacteria;Candidatus Dadaibacteriota;Candidatus Dadaibacteriia;Incertae Sedis;CSP1-2;GOTU50;SOTU93
+Zotu115	20	0	35	135	174	0	Archaea;Thermoproteota;Nitrososphaeria;Nitrosopumilales;Nitrosopumilaceae;Candidatus Nitrosomarinus;NA-Species
+Zotu116	14	0	8	25	113	8	Bacteria;Bacteroidota;Bacteroidia;Bacteroidales;Muribaculaceae;GOTU51;SOTU94
+Zotu117	72	26	51	0	0	24	Bacteria;Kiritimatiellota;Kiritimatiellia--other;WCHB1-41;FOTU42;GOTU52;SOTU95
+Zotu118	51	14	134	0	366	15	Bacteria;Desulfotomaculota;Negativicutes;Selenomonadales;Selenomonadaceae;Centipeda;SOTU96
+Zotu119	12	2	2	25	0	0	Bacteria;Bacteroidota;Bacteroidia;Bacteroidales;Incertae Sedis;ML635J-40 aquatic group;SOTU97
+Zotu120	0	0	24	5	0	73	Bacteria;Pseudomonadota;Epsilonproteobacteria;Campylobacterales;Sulfurovaceae;Sulfurovum;SOTU98
+Zotu121	0	3	0	0	0	0	Bacteria;NA-Phylum;NA-Class;NA-Order;FOTU43;GOTU53;SOTU99
+Zotu122	0	5	43	10	24	2	Bacteria;Pseudomonadota;Alphaproteobacteria;Incertae Sedis;Neomegalonemataceae--other;GOTU54;SOTU100
+Zotu123	0	68	335	0	82	8	Bacteria;Pseudomonadota;Gammaproteobacteria;Pseudomonadales;FOTU44;GOTU55;SOTU101
+Zotu124	44	20	46	2	20	6	Bacteria;Clostridiota;Clostridia;Acetivibrionales;Oscillospiraceae;GOTU56;SOTU102
+Zotu125	15	440	129	0	0	177	Bacteria;Candidatus Sumerlaeota;Candidatus Sumerlaeia;Candidatus Sumerlaeales;Candidatus Sumerlaeaceae;Candidatus Sumerlaea;SOTU103
+Zotu126	8	9	19	41	2	87	Bacteria;Candidatus Sysuimicrobiota;Candidatus Sysuimicrobiia;Candidatus Sysuimicrobiales;Candidatus Segetimicrobiaceae;Candidatus Segetimicrobium;SOTU104
+Zotu127	38	28	30	26	0	0	Bacteria;Fidelibacterota;NA-Class;NA-Order;FOTU45;GOTU57;SOTU105
+Zotu128	23	11	17	61	49	203	Bacteria;Fusobacteriota;Fusobacteriia;Fusobacteriales;Leptotrichiaceae;Pseudoleptotrichia;SOTU106
+Zotu129	16	0	11	0	11	0	Bacteria;NA-Phylum;NA-Class;NA-Order;FOTU46;GOTU58;SOTU107
+Zotu130	0	3	69	7	84	9	Bacteria;Actinomycetota;Actinomycetes;Kitasatosporales;Streptomycetaceae;GOTU48;SOTU108
+Zotu131	22	4	11	7	8	1	Bacteria;Desulfobacterota;Desulfobacteria;Desulfobacterales;FOTU47;GOTU59;SOTU109
+Zotu132	0	11	50	0	47	28	Bacteria;NA-Phylum;NA-Class;NA-Order;FOTU48;GOTU60;SOTU110
+Zotu133	0	196	0	13	5	0	Bacteria;Incertae Sedis;Incertae Sedis;SAR324 clade;FOTU49;GOTU61;SOTU111
+Zotu134	0	6	19	12	9	15	Bacteria;NA-Phylum;NA-Class;NA-Order;FOTU50;GOTU62;SOTU112
+Zotu135	9	12	0	8	87	6	Bacteria;Candidatus Bipolaricaulota;Candidatus Bipolaricaulia;NA-Order;FOTU51;GOTU63;SOTU113
+Zotu136	24	32	6	156	5	18	Bacteria;Candidatus Hinthialibacterota;Candidatus Hinthialibacteria;Candidatus Hinthialibacterales;Candidatus Hinthialibacteraceae;GOTU64;SOTU114
+Zotu137	4	4	10	95	11	12	Bacteria;Chloroflexota--other;Anaerolineae;Anaerolineales;Anaerolineaceae;Levilinea;SOTU115
+Zotu138	0	99	6	30	7	21	Bacteria;Candidatus Babelota;Candidatus Babeliae;Candidatus Babelales;Incertae Sedis;UBA12411;SOTU116
+Zotu139	7	0	3	0	82	22	Bacteria;Bacillota;Bacilli;Lactobacillales;Streptococcaceae;Streptococcus;SOTU48
+Zotu140	40	0	54	0	0	41	Bacteria;Candidatus Sumerlaeota;Candidatus Sumerlaeia;Candidatus Sumerlaeales;Candidatus Sumerlaeaceae;Candidatus Sumerlaea;SOTU117
+Zotu141	11	2	0	16	26	10	Bacteria;Candidatus Hydrogenedentota;Candidatus Hydrogenedentia;Candidatus Hydrogenedentales;Candidatus Hydrogenedentaceae;Candidatus Hydrogenedens;SOTU118
+Zotu142	0	77	3	0	19	7	Bacteria;Pseudomonadota;Gammaproteobacteria;Burkholderiales--other;Zoogloeaceae;Thauera;SOTU119
+Zotu143	121	8	180	4	0	24	Bacteria;NA-Phylum;NA-Class;NA-Order;FOTU52;GOTU65;SOTU120
+Zotu144	0	71	9	46	34	42	Bacteria;Pseudomonadota;Epsilonproteobacteria;Campylobacterales;Sulfurovaceae;GOTU66;SOTU121
+Zotu145	7	395	130	0	36	204	Bacteria;Bacillota;Bacilli;Lactobacillales;Streptococcaceae;Streptococcus;SOTU48
+Zotu146	26	0	0	1	0	11	Bacteria;Pseudomonadota;Gammaproteobacteria;Enterobacterales;Enterobacteriaceae;Escherichia-Shigella;SOTU1
+Zotu147	0	5	7	16	165	5	Bacteria;Bacteroidota;Bacteroidia;Bacteroidales;Bacteroidaceae;Bacteroides;SOTU9
+Zotu148	55	14	0	21	0	0	Bacteria;Pseudomonadota;Gammaproteobacteria;Enterobacterales;Enterobacteriaceae;Escherichia-Shigella;SOTU1
+Zotu149	8	0	0	16	31	0	Bacteria;Candidatus Sysuimicrobiota;Candidatus Sysuimicrobiia;Candidatus Sysuimicrobiales;Candidatus Humicultoraceae;GOTU67;SOTU122
+Zotu150	0	0	199	4	0	0	Bacteria;Acidobacteriota;Terriglobia;Subgroup 18;FOTU53;GOTU68;SOTU123
+Zotu151	12	37	113	89	12	4	Bacteria;Fusobacteriota;Fusobacteriia;Fusobacteriales;Leptotrichiaceae;GOTU69;SOTU124
+Zotu152	0	0	104	11	28	0	Bacteria;Candidatus Sysuimicrobiota;Candidatus Sysuimicrobiia;Candidatus Sysuimicrobiales;Candidatus Segetimicrobiaceae;Candidatus Segetimicrobium;SOTU125
+Zotu153	0	0	0	5	5	33	Bacteria;Clostridiota;Clostridia;Acetivibrionales;Oscillospiraceae;Faecalibacterium;SOTU21
+Zotu154	5	0	2	11	43	0	Bacteria;Thermotogota;Thermotogae;Mesoaciditogales;Mesoaciditogaceae;Athalassotoga;SOTU126
+Zotu155	0	6	26	7	13	181	NA-Domain;NA-Phylum;NA-Class;NA-Order;NA-Family;NA-Genus;NA-Species
+Zotu156	21	0	0	88	0	68	Bacteria;NA-Phylum;NA-Class;NA-Order;FOTU54;GOTU70;SOTU127
+Zotu157	18	43	167	25	3	9	Bacteria;NA-Phylum;NA-Class;NA-Order;FOTU34;GOTU38;SOTU74
+Zotu158	153	0	25	84	0	147	Bacteria;Clostridiota;Clostridia;Acetivibrionales;Oscillospiraceae;UCG-001;SOTU128
+Zotu159	18	37	60	9	14	0	Bacteria;Actinomycetota;NA-Class;NA-Order;FOTU55;GOTU71;SOTU129
+Zotu160	4	19	68	18	0	4	Bacteria;Chlorobiota;Incertae Sedis;Incertae Sedis;Candidatus Kryptoniaceae;GOTU72;SOTU130
+Zotu161	49	11	12	58	1	24	Bacteria;Clostridiota;Clostridia;Acetivibrionales;Lachnospiraceae;Blautia;SOTU8
+Zotu162	3	0	12	121	28	62	Bacteria;Incertae Sedis;Incertae Sedis;SAR324 clade;FOTU32;GOTU73;SOTU131
+Zotu163	7	7	28	0	7	11	Bacteria;NA-Phylum;NA-Class;NA-Order;FOTU56;GOTU74;SOTU132
+Zotu164	0	4	10	191	0	7	Bacteria;Candidatus Dadaibacteriota;Candidatus Dadaibacteriia;Incertae Sedis;CSP1-2;GOTU75;SOTU133
+Zotu165	10	36	0	19	139	749	Bacteria;Pseudomonadota;Gammaproteobacteria;NA-Order;FOTU57;GOTU76;SOTU134
+Zotu166	195	14	6	19	4	348	Bacteria;Clostridiota;Clostridia;Acetivibrionales;Lachnospiraceae;Blautia;SOTU8
+Zotu167	31	21	0	2	13	48	Bacteria;Pseudomonadota;Gammaproteobacteria;TDNP-Wbc97-11-7-16;FOTU58;GOTU77;SOTU135
+Zotu168	0	0	0	114	80	26	Bacteria;Actinomycetota;Actinomycetes;NA-Order;FOTU59;GOTU78;SOTU136
+Zotu169	0	0	54	5	180	0	Bacteria;NA-Phylum;NA-Class;NA-Order;FOTU52;GOTU65;SOTU120
