@@ -12,9 +12,8 @@ to 5 Very high). How to read these sections, what the grades mean and how to rep
 
 A short, plain-language summary of each version is in [CHANGELOG_SIMPLE.md](CHANGELOG_SIMPLE.md).
 
-## [Unreleased]
+## [1.1.0] - 2026-12-17
 
-Planned as **1.1.0**: results change, but no option and no input format does.
 
 ### a. TIClust 2.1.0
 - **Pinned exactly**: `requirements.txt` asks for `ticlust==2.1.0` (was `ticlust>=1.0.8`). A TIClust release can
@@ -66,7 +65,9 @@ Planned as **1.1.0**: results change, but no option and no input format does.
   sequences with equal read counts by that order and the number of threads. Now the uniques are sorted by read count
   and then by sequence before denoising and OTU clustering, zOTU and OTU tables list their rows in number order
   (`Zotu2` before `Zotu10`) and their samples likewise (`S2` before `S10`), and the zOTU and OTU FASTA files are
-  sorted by number.
+  sorted by number. Every table and sequence file is now identical between runs. Trees keep their shape, but with
+  another number of threads a branch length can differ in its last digit; Krona pages can list the same taxa in
+  another order.
 
 ### g. Explanation pages
 - ZOTU, OTU and TAC: the taxonomy is SINA's, from Domain to Genus; Species is always empty, ranks SINA could not
@@ -228,11 +229,14 @@ Before denoising and OTU clustering, the unique sequences are now sorted by read
 sequences with equal read counts came in the order in which the samples finished preprocessing, which differs
 between runs and with the number of threads. zOTUs with equal read counts are therefore numbered differently once,
 and a low-abundance zOTU or OTU can be kept or dropped differently. Tables list zOTUs, OTUs and samples in number
-order. The intermediate files in `Shared/` (`derep.fasta`, `relabel.tab`) still follow the order in which samples
-finish; the result files do not.
+order. The intermediate files in `Shared/` (`derep.fasta`, `relabel.tab`, and the labels in `sorted_size.fasta`)
+still follow the order in which samples finish; the result files do not. Two result files are not byte-identical
+but carry the same results: the trees (same shape; with another number of threads a branch length can differ in its
+last digit, e.g. `0.0013307` and `0.0013306`) and the Krona pages (same taxa and counts, listed in another order).
 
 **Effect: 2 Low.** Numbers change once. In a test with six sample orders and 1 or 8 threads, the OTU mode gave 12 or
-13 OTUs and TAC grouped different zOTUs; with the fixed order all 12 runs gave identical files.
+13 OTUs and TAC grouped different zOTUs; with the fixed order all 12 runs gave identical files. Two runs of real
+samples with 5 and 6 threads gave identical tables, sequence files and SOTUs.
 
 **Affects:** you, if all of these apply:
 - **Interface:** BiotaWiz or command line.

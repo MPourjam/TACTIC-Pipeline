@@ -21,14 +21,15 @@ results of different versions is explained in
 | used `-8Levels` files from a run with SILVA 138 or older | use the normal files of that run instead: those `-8Levels` files were wrong. |
 | none of the above | nothing. |
 
-## 1.1.0 (not released yet)
+## 1.1.0 (2026-12-17)
 
 - **Same data, same results.** If you analyse the same samples with the same settings twice, you now get exactly
-  the same files. Before, the computer's speed and the number of processors could change a few rare sequences and
+  the same tables and sequences, with the same zOTU and SOTU numbers. (Trees can differ in the last digit of a
+  branch length, which does not matter.) Before, the computer's speed and the number of processors could change a few rare sequences and
   the order of the numbers. Because of this fix, your first 1.1.0 run gives some sequences (e.g. `Zotu12`) a
   different number than older versions did.
-- **New SOTU numbers (TIC mode).** A SOTU is a group of very similar sequences, roughly one species. SOTUs have new
-  numbers in 1.1.0. A number is only a name inside one run: to compare two runs, look at the taxonomy or the
+- **New SOTU numbers (TIC mode).** A SOTU is a group of very similar sequences, roughly one species. SOTUs get new
+  numbers once with 1.1.0; after that, the same data and settings always give the same numbers. A number is only a name inside one run: to compare two runs, look at the taxonomy or the
   sequence, never at the number.
 - **More genus names are kept.** For some bacteria, SILVA knows the genus but not the family; it then writes
   *Incertae Sedis* ("uncertain place") for the family. TIC now keeps the genus name instead of replacing it with a
