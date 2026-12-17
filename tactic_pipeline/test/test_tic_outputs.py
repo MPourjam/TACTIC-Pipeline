@@ -598,10 +598,11 @@ def test_golden_with_4_threads(tmp_path, version):
 @pytest.mark.slow
 def test_tic_page_describes_the_tic_files(flows):
     """Every file of both runs' TIC folders is on the TIC explanation page, and every file the
-    page names is there or is made later by main (normalised tables, tree)."""
+    page names is there or is made later by main (normalised tables, trees)."""
     named = set(re.findall(r"^• (\S+)", get_pipeline_readme_content("tic"), re.M))
     made_later = {
-        n for n in named if re.match(r"(SampleMinCount|Spike)_Normalized-|SOTUs-Tree-nj-TIC", n)}
+        n for n in named
+        if re.match(r"(SampleMinCount|Spike)_Normalized-|SOTUs-Tree-nj-TIC|ZOTUs-Tree-nj", n)}
     files = {p.name for version in VERSIONS for p in flows[version]["dirs"]["tic"].iterdir()}
     files.discard("Output files explanation.html")
     assert files - named == set()
