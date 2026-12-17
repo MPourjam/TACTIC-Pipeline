@@ -12,8 +12,11 @@ to 5 Very high). How to read these sections, what the grades mean and how to rep
 
 A short, plain-language summary of each version is in [CHANGELOG_SIMPLE.md](CHANGELOG_SIMPLE.md).
 
-## [1.1.0] - 2026-12-17
+## [Unreleased]
 
+None.
+
+## [1.1.0] - 2026-12-17
 
 ### a. TIClust 2.1.0
 - **Pinned exactly**: `requirements.txt` asks for `ticlust==2.1.0` (was `ticlust>=1.0.8`). A TIClust release can
